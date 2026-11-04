@@ -3115,6 +3115,578 @@ const MODULES = [
     {q:'Do you have any questions for us?',
      a:`Yes, a few. First, what phase is the project currently in, and which systems are scheduled for handover first? That tells me a lot about what the first months would actually look like. Second, which completions management system do you use — I know the common ones are ProCoSys, WinPCS and GoCompletions, and I'd want to get up to speed on yours quickly. Third, how is the commissioning team structured, and would my scope be organised by system or by area? And finally, what does the initial training and mobilisation look like for an engineer joining the team? I'd also be interested to know whether the project has a dedicated preservation coordinator, because in my reading that's a role that makes a real difference to how smoothly start-up goes.`}
   ]
+},
+{
+  id:'m18',
+  num:'18',
+  label:'Alineamiento: Cálculo y Criterio de Supervisor',
+  navDesc:'De las lecturas a las lainas, cold target, bolt-bound y qué firmar',
+  title:'Alineamiento de Precisión: Cálculo Pata por Pata, Lainas y Criterio de Aceptación',
+  subtitle:'El módulo del supervisor. Validar lecturas antes de creerles, convertirlas en milímetros concretos bajo cada pata, aplicar el objetivo en frío, gestionar el paquete de lainas, resolver bolt-bound y base-bound, y decidir con argumentos si un informe de alineación se firma o se rechaza.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. El Cambio de Rol: de Ejecutar a Aceptar</h3>
+      <p>El Módulo 02 te enseñó qué es la alineación y cómo se mide. Este módulo es distinto porque el rol es distinto. Un <strong>Supervisor Mecánico</strong> normalmente no es quien gira el eje con el dial en la mano: es quien dirige a la cuadrilla que lo hace, quien decide si el trabajo está terminado, y quien <strong>firma o rechaza</strong> el resultado antes de que llegue a comisionamiento. Esa diferencia cambia por completo lo que necesitas dominar.</p>
+      <p>No necesitas ser el más rápido operando el láser. Necesitas poder mirar un informe de alineación durante treinta segundos y saber si es creíble; poder recalcular a mano lo que el equipo afirma; poder explicarle a un contratista, con números, por qué su trabajo no se acepta; y poder sostener esa posición cuando son las once de la noche y todo el mundo quiere irse. En una entrevista para este puesto, casi todas las preguntas técnicas terminan en la misma pregunta real: <strong>¿con qué argumento lo rechazas?</strong></p>
+      <p>Las secciones que siguen están ordenadas como ocurre el trabajo en terreno: primero se duda de los datos, después se calcula, después se aplica la compensación térmica, después se ejecuta con lainas, y por último se documenta y se firma.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. La Regla que Valida Cualquier Juego de Lecturas</h3>
+      <p>Antes de calcular nada, se valida el dato. Este es el hábito que separa a un supervisor de un ejecutor, porque calcular sobre lecturas malas produce correcciones malas que se ven perfectamente razonables en el papel.</p>
+      <h4>La convención</h4>
+      <p>El dial se monta solidario a un eje y barre la superficie del acoplamiento del otro eje. Se pone a <strong>cero en la posición de las 12:00</strong> y se gira el conjunto completo 360°, tomando lectura a las 3:00, 6:00 y 9:00. Girar el conjunto completo —y no un eje solo— es importante: así se mide la posición relativa entre los dos ejes y no la excentricidad de uno de ellos.</p>
+      <h4>La regla de validación</h4>
+      <div class="formula-box">Lectura(12:00) + Lectura(6:00) = Lectura(3:00) + Lectura(9:00)</div>
+      <div class="formula-caption">La suma de las lecturas verticales debe ser igual a la suma de las horizontales. Es una consecuencia geométrica obligatoria de barrer un círculo: no es una recomendación de buena práctica, es una condición que las lecturas válidas cumplen siempre.</div>
+      <p>Si la igualdad no cierra dentro de unas pocas centésimas —en la práctica se acepta una diferencia del orden de 0,02 a 0,03 mm por error de lectura—, el juego es <strong>físicamente inválido</strong> y no se calcula nada con él: se repite la medición. Un técnico puede discutir contigo sobre criterio, pero no puede discutir con esta suma.</p>
+      <h4>Qué causa que un juego no cierre</h4>
+      <ul>
+        <li><strong>Soporte o barra flojos:</strong> la causa más común. La barra se mueve respecto al eje durante el giro y las lecturas dejan de corresponder a una sola geometría.</li>
+        <li><strong>Sag variable:</strong> si el soporte no es rígido, el sag no es un valor constante que se pueda restar, sino que cambia según la posición angular.</li>
+        <li><strong>Juego axial del eje (end float):</strong> en el método de cara, si el eje se desplaza axialmente al girarlo, la lectura de cara cambia por una razón que no tiene nada que ver con la alineación. Se controla manteniendo el eje empujado contra el mismo tope en cada lectura.</li>
+        <li><strong>La punta del dial pasa por un chavetero, una rebaba o una zona dañada</strong> del acoplamiento.</li>
+        <li><strong>Backlash o punta no perpendicular:</strong> el dial debe estar montado perpendicular a la superficie barrida y con precarga suficiente para no despegarse.</li>
+        <li><strong>La máquina se movió</strong> entre lecturas, típicamente porque los pernos quedaron solo apoyados.</li>
+      </ul>
+      <div class="field-alert">
+        <div class="alert-tag">Regla innegociable</div>
+        No se calcula una corrección sobre un juego de lecturas que no cumple la regla de la suma. Si el técnico insiste en que "ese lo tomó con más calma", la calma no corrige geometría: se repite la medición.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. De la Lectura a los Dos Números que Importan</h3>
+      <p>Toda la alineación en un plano se resume en dos cantidades: cuánto está desplazado un eje respecto al otro, y cuánto están inclinados entre sí.</p>
+      <h4>Offset paralelo</h4>
+      <p>La lectura de rim a las 6:00 <strong>vale el doble</strong> del desplazamiento real de la línea de centro. La razón es geométrica: al girar, la punta del dial recorre el diámetro del acoplamiento, de modo que un desplazamiento del centro de un milímetro se manifiesta como dos milímetros de carrera del indicador.</p>
+      <div class="formula-box">Offset = Lectura de rim a las 6:00 / 2</div>
+      <div class="formula-caption">Con la convención habitual, una lectura inferior negativa significa que el eje de la máquina móvil está ALTO respecto al de la máquina estacionaria. Dividir entre dos es el error de cálculo más frecuente en terreno: olvidarlo produce correcciones exactamente del doble de lo necesario.</div>
+      <h4>Angularidad</h4>
+      <p>La lectura de cara mide la diferencia de separación entre las dos caras del acoplamiento entre arriba y abajo. Para que ese número signifique algo hay que referirlo al <strong>diámetro de barrido</strong>, es decir, a qué distancia del centro está montada la punta del dial:</p>
+      <div class="formula-box">Angularidad = Lectura de cara a las 6:00 / Diámetro de barrido</div>
+      <div class="formula-caption">El resultado es una pendiente adimensional. Se expresa habitualmente en milímetros por cada 100 milímetros, o en el mundo anglosajón en mils por pulgada. Una separación mayor abajo significa que el extremo lejano de la máquina móvil está alto, porque la máquina está "cabeceando" hacia adelante.</div>
+      <p>El criterio de aceptación de la angularidad viene del <strong>datasheet del acoplamiento</strong>, no de una tabla genérica. El de offset sí se contrasta contra la tabla por velocidad del Módulo 02, recordando siempre que a mayor RPM la tolerancia se estrecha, y que si el fabricante exige algo más duro que la tabla, manda el fabricante.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Cálculo Pata por Pata: Triángulos Semejantes</h3>
+      <p>Esta es la cuenta que el Módulo 02 no hace y que un supervisor necesita poder hacer en una hoja de libreta. El eje de la máquina móvil es una recta. Conoces su desplazamiento en el plano del acoplamiento (el offset) y su pendiente (la angularidad). Con eso puedes calcular dónde está esa recta en cualquier punto, y en particular sobre cada par de patas:</p>
+      <div class="formula-box">Corrección en una pata = Offset + (Pendiente angular × Distancia de esa pata al plano del acoplamiento)</div>
+      <div class="formula-caption">Las distancias se miden siempre desde el mismo origen: el plano donde se tomó la lectura de rim. Un error en esas dos distancias arruina todo el cálculo aunque las lecturas sean perfectas, por eso se miden con huincha y se anotan, nunca se estiman.</div>
+      <h4>Ejemplo trabajado</h4>
+      <p>Motor como máquina móvil. Lectura de rim a las 6:00 de <strong>−0,60 mm</strong>; lectura de cara a las 6:00 de <strong>+0,15 mm</strong>; diámetro de barrido de la cara 200 mm; patas delanteras a 180 mm del plano del acoplamiento y traseras a 600 mm.</p>
+      <ul>
+        <li><strong>Offset:</strong> 0,60 / 2 = <strong>0,30 mm con el motor alto</strong>.</li>
+        <li><strong>Pendiente:</strong> 0,15 / 200 = 0,00075 mm por milímetro, es decir <strong>0,075 mm por cada 100 mm</strong>. Como la separación es mayor abajo, el extremo trasero del motor está alto, de modo que la corrección <strong>crece</strong> al alejarse del acoplamiento.</li>
+        <li><strong>Patas delanteras:</strong> 0,30 + (0,00075 × 180) = 0,30 + 0,135 = <strong>0,435 mm altas</strong>.</li>
+        <li><strong>Patas traseras:</strong> 0,30 + (0,00075 × 600) = 0,30 + 0,45 = <strong>0,75 mm altas</strong>.</li>
+      </ul>
+      <p>Traducido a instrucción de trabajo: retirar aproximadamente 0,44 mm de laina bajo cada pata delantera y 0,75 mm bajo cada pata trasera. Fíjate en que las dos correcciones son distintas: esa diferencia <strong>es</strong> la componente angular. Si alguien te entrega una corrección idéntica en las cuatro patas, está corrigiendo solo el offset y dejando el ángulo sin tocar.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        Antes de dar la orden, verifica el sentido con la cabeza y no solo con la calculadora: si el motor está alto, se quita laina; si está bajo, se agrega. Un signo invertido duplica el error en vez de eliminarlo, y es el error que más veces obliga a repetir un turno completo.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Por Qué el Objetivo No Es Cero: el Cold Target</h3>
+      <p>El cálculo anterior deja los dos ejes colineales <strong>a temperatura ambiente</strong>. En una máquina que opera caliente, eso es precisamente lo que no se quiere. Al calentar, cada carcasa crece verticalmente según la expansión lineal, medida desde su superficie de apoyo hasta la línea de centro del eje:</p>
+      <div class="formula-box">ΔL = L × α × ΔT</div>
+      <div class="formula-caption">L es la altura desde el plano de apoyo de las patas hasta la línea de centro del eje, no desde el suelo ni desde la base de hormigón. α es el coeficiente del material de la carcasa. ΔT es la diferencia entre la temperatura de la carcasa en operación y la temperatura ambiente durante la alineación.</div>
+      <p>Lo que importa no es cuánto crece cada máquina sino la <strong>diferencia</strong> entre ambas. Si la bomba crece más que el motor, en caliente la bomba quedará más alta; por lo tanto, en frío el motor debe dejarse <strong>intencionalmente más alto</strong> por exactamente esa diferencia, para que al llegar a régimen ambas líneas de centro coincidan.</p>
+      <h4>Cómo se integra con el cálculo de la Parte 3</h4>
+      <p>Siguiendo el mismo ejemplo: bomba con 350 mm de altura de eje operando a 120 °C, motor con 300 mm operando a 50 °C, alineación a 20 °C, acero al carbono con α = 11,7 × 10⁻⁶ por grado.</p>
+      <ul>
+        <li>ΔL de la bomba: 350 × 11,7 × 10⁻⁶ × 100 = <strong>0,41 mm</strong>.</li>
+        <li>ΔL del motor: 300 × 11,7 × 10⁻⁶ × 30 = <strong>0,11 mm</strong>.</li>
+        <li>Crecimiento diferencial: <strong>0,30 mm, y sube más la bomba</strong>.</li>
+        <li>Cold target: en frío el motor debe quedar <strong>0,30 mm más alto</strong> que la bomba.</li>
+      </ul>
+      <p>Ese target se <strong>resta</strong> de las correcciones calculadas antes, porque parte de la altura que el motor tiene de más ahora es altura que queremos conservar: patas delanteras 0,435 − 0,30 = <strong>0,14 mm a retirar</strong>; patas traseras 0,75 − 0,30 = <strong>0,45 mm a retirar</strong>. Las correcciones cambiaron por completo respecto al cálculo frío, y una de ellas pasó de media décima larga a prácticamente una laina fina.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Regla innegociable</div>
+        Un informe de alineación de una máquina de proceso caliente que declara un objetivo de cero en frío, sin mencionar el crecimiento térmico, está mal hecho aunque el láser muestre verde. La pregunta que haces es simple: ¿cuál fue el cold target y de dónde salió?
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Lainas: el Detalle que Delata un Trabajo Mal Hecho</h3>
+      <p>Las lainas son el único medio de ejecutar la corrección vertical, y su manejo es una de las cosas que un supervisor mira primero porque es visible desde fuera, sin instrumentos.</p>
+      <h4>Material</h4>
+      <p>Se usan lainas <strong>de acero inoxidable</strong> calibradas, típicamente 304 o 316. El acero al carbono se corroe entre pata y base, y el óxido ocupa volumen y luego se desprende, de modo que la alineación se degrada sola. El latón y el aluminio son demasiado blandos: fluyen bajo la carga dinámica. Y una laina improvisada a partir de chapa cortada con tijera no tiene espesor uniforme ni bordes planos, por lo que introduce el mismo soft foot que pretende corregir.</p>
+      <h4>Cantidad: la regla de las tres a cinco</h4>
+      <p>Cada interfaz entre dos lainas es una superficie de contacto imperfecta, y una pila de lainas se comporta mecánicamente como un <strong>resorte</strong>: se comprime al apretar los pernos, atrapa aire, suciedad y humedad entre capas, y cede lentamente con la vibración. El resultado es una alineación que se pierde sola a las pocas semanas sin que nadie haya tocado la máquina. La buena práctica limita el paquete a un <strong>máximo de tres a cinco lainas por pata</strong>, usando siempre la menor cantidad posible: una laina de medio milímetro es mejor que cinco de una décima.</p>
+      <p>Si al armar el paquete hay que combinar espesores, la laina más gruesa va abajo y las finas arriba. Y si el espesor necesario supera unos pocos milímetros, el problema ya no se resuelve con lainas: hay que mecanizar la base o instalar una placa de asiento.</p>
+      <h4>Geometría y limpieza</h4>
+      <ul>
+        <li>La laina debe cubrir prácticamente toda la huella de la pata. Una laina que apoya solo en parte de la superficie concentra la carga y deforma la carcasa.</li>
+        <li>Debe sobresalir lo justo para poder retirarla con alicate, no más. Una laina que <strong>sobresale mucho y está doblada</strong> es la señal clásica de una instalación forzada, y en la práctica suele significar que se tapó un soft foot en vez de corregirlo.</li>
+        <li>Óxido, pintura, rebaba o grasa bajo el paquete son soft foot inducido. La superficie se limpia hasta metal antes de armar.</li>
+        <li>Las lainas se registran: espesor, cantidad y material por cada pata. Si no está registrado, el próximo mantenimiento trabaja a ciegas.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Bolt-Bound y Base-Bound: Cuando Ya No Puedes Mover Más</h3>
+      <p>Dos callejones sin salida clásicos que aparecen a mitad de una alineación y que, mal resueltos, generan daños permanentes.</p>
+      <h4>Bolt-bound</h4>
+      <p>Ocurre en el plano <strong>horizontal</strong>: necesitas desplazar la máquina lateralmente, pero el perno de anclaje ya topa contra el borde de su agujero en la pata. Las salidas legítimas son agrandar o desplazar los agujeros de la pata mediante mecanizado controlado y con aprobación de ingeniería, usar pernos de caña rebajada que dejen holgura, o mover la <strong>máquina estacionaria</strong> en sentido contrario. Lo que nunca se hace es forzar la máquina a golpes de combo contra el perno: se deforma el agujero, se daña la rosca y el movimiento no es controlado ni medible.</p>
+      <h4>Base-bound</h4>
+      <p>Ocurre en el plano <strong>vertical</strong>: el cálculo pide bajar la máquina móvil, pero sus patas ya están apoyadas directamente sobre la base y no queda laina que retirar. Las salidas son subir la máquina estacionaria agregando laina bajo sus patas —lo que equivale a lo mismo en términos relativos— o mecanizar la base de la máquina móvil.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        Por esto en el montaje inicial se deja una <strong>pre-laina</strong> de aproximadamente 2 mm bajo cada pata de la máquina móvil, antes de empezar a alinear. Cuesta unos pocos minutos y garantiza que siempre exista margen para bajar. Un montaje que apoya el motor a metal directo sobre la base se queda sin esa opción, y es un hallazgo legítimo que levantar durante la inspección de montaje.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Pipe Strain: la Alineación que se Pierde al Conectar las Tuberías</h3>
+      <p>Una alineación puede estar impecable y perderse íntegra en el momento en que se aprietan las bridas de succión y descarga. Si la cañería no llega naturalmente a la posición de la brida de la bomba, los pernos la obligan, y esa fuerza se transmite directamente a la carcasa: la retuerce, mueve la línea de centro del eje y en casos severos impide que el eje gire libremente a mano.</p>
+      <h4>Cómo se verifica</h4>
+      <p>Con los diales o el láser montados en el acoplamiento y la alineación ya hecha, se <strong>aflojan los pernos de la brida</strong> de proceso y se observa el movimiento. Un desplazamiento superior a aproximadamente 0,05 mm indica que la tubería estaba tensionando el equipo; en máquinas críticas se trabaja con criterios aún más estrictos. La verificación de pipe strain es una exigencia explícita de las buenas prácticas de montaje de equipo rotativo recogidas en API 686.</p>
+      <h4>Causas habituales</h4>
+      <ul>
+        <li>Cañería mal soportada, de modo que su peso cuelga de la brida de la máquina.</li>
+        <li>Bridas no paralelas o desalineadas, que se "cierran" con los pernos.</li>
+        <li><strong>Soportes de resorte bloqueados</strong> con sus pasadores de transporte todavía puestos: un clásico absoluto, y además fácil de detectar en una recorrida.</li>
+        <li>Falta de previsión de la dilatación térmica de la línea.</li>
+      </ul>
+      <p>La regla de montaje es que las bridas deben enfrentarse libres, paralelas y con la separación correcta <strong>antes</strong> de poner un solo perno. Si hay que tirar de la cañería con los pernos para que calce, el problema es de la cañería y se corrige ahí, nunca en la máquina.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. El Informe de Alineación: la Lista antes de Firmar</h3>
+      <p>Esta es, en la práctica, la herramienta más usada del puesto. Un informe de alineación aceptable contiene todos estos elementos, y la ausencia de cualquiera de ellos es motivo suficiente para devolverlo:</p>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Elemento</th><th>Por qué se exige</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">Lecturas as-found y as-left</td><td>Sin as-found no hay forma de saber si realmente se hizo un trabajo ni cuánto se corrigió. Un informe que solo trae el estado final no es trazable.</td></tr>
+            <tr><td class="symptom">Soft foot medido pata por pata, antes y después</td><td>Es la condición previa a cualquier alineación válida. Si no está medido, el número final no significa nada.</td></tr>
+            <tr><td class="symptom">TIR de ambos ejes</td><td>Demuestra que no se estuvo persiguiendo durante horas la desalineación aparente de un eje doblado.</td></tr>
+            <tr><td class="symptom">Valor de sag, o identificación y calibración del equipo láser</td><td>Define la validez metrológica de la medición. Un instrumento sin calibración vigente invalida el informe completo.</td></tr>
+            <tr><td class="symptom">Cold target aplicado y su origen</td><td>Debe venir del cálculo térmico o de la curva del fabricante. Sin él, una máquina caliente queda mal alineada en operación.</td></tr>
+            <tr><td class="symptom">DBSE verificado</td><td>Solo si hay acoplamiento espaciador, pero entonces es obligatorio: un spacer de largo equivocado invalida toda la geometría.</td></tr>
+            <tr><td class="symptom">Verificación de pipe strain</td><td>Certifica que la alineación sobrevive a la conexión de la tubería, que es la condición real de operación.</td></tr>
+            <tr><td class="symptom">Espesor, cantidad y material de lainas por pata</td><td>Permite auditar la calidad del montaje y le sirve al mantenimiento futuro.</td></tr>
+            <tr><td class="symptom">Torque final y secuencia de apriete</td><td>La alineación válida es la que se mide con los pernos a torque final, no apoyados.</td></tr>
+            <tr><td class="symptom">Firmas de ejecutor y verificador, con fecha</td><td>Define responsabilidad. Un informe sin verificador independiente es una autodeclaración.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Cuando rechaces, hazlo nombrando el ítem concreto que falta y qué se necesita para cerrarlo. "Esto no me gusta" no es una observación: "falta la medición de soft foot as-found de las cuatro patas y el cold target; sin eso no puedo firmar, y con el equipo todavía montado tomarlo son veinte minutos" sí lo es.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>9. "El Láser Dijo Verde": lo que el Equipo No Mide</h3>
+      <p>Un sistema láser de alineación mide, con muy buena resolución, <strong>la posición relativa de dos ejes en el instante de la medición</strong>. Eso es todo lo que mide. Saber qué queda fuera es lo que te permite no quedar desarmado cuando un contratista te muestra una pantalla verde.</p>
+      <ul>
+        <li><strong>No detecta soft foot</strong> salvo que se ejecute deliberadamente la rutina específica de soft foot del software, aflojando cada perno por separado. Un trabajo que saltó ese paso muestra verde igual.</li>
+        <li><strong>No detecta pipe strain</strong>, porque mide con la tubería ya conectada y no sabe qué fuerza está aplicando.</li>
+        <li><strong>No detecta un eje doblado</strong>: el TIR es una medición distinta, sobre un eje girando solo.</li>
+        <li><strong>No sabe nada del crecimiento térmico</strong>. Solo aplica un target si alguien lo ingresó manualmente; si el target quedó en cero, "within tolerance" significa alineado a cero, que en una máquina caliente es exactamente la condición equivocada.</li>
+        <li><strong>No sabe con qué torque están los pernos</strong>, ni cuántas lainas hay bajo las patas, ni de qué material son.</li>
+        <li><strong>No verifica el DBSE</strong> de un acoplamiento espaciador.</li>
+      </ul>
+      <p>La formulación útil en terreno, y también en una entrevista, es esta: el informe verde certifica que <strong>en ese momento los dos ejes estaban donde el equipo esperaba</strong>. No certifica que la máquina esté correctamente montada, ni que siga alineada mañana, ni que lo esté a temperatura de operación.</p>
+    </div>
+  `,
+  failures:[
+    {symptom:'Un juego de lecturas de dial no cumple la regla de la suma: verticales y horizontales difieren en más de 0,03 mm', cause:'Soporte o barra de indicador flojos, sag variable, juego axial del eje durante el giro o punta del dial pasando por un chavetero', fix:'Descartar el juego completo, rigidizar el montaje, controlar el juego axial empujando el eje contra el mismo tope en cada lectura y repetir la medición antes de calcular nada'},
+    {symptom:'La corrección aplicada resultó ser exactamente el doble de lo necesario y la máquina quedó desalineada al otro lado', cause:'Se usó la lectura de rim completa como offset en vez de dividirla entre dos', fix:'Recalcular con offset igual a la mitad de la lectura inferior de rim y verificar el sentido antes de volver a lainar'},
+    {symptom:'Se corrigió la misma cantidad de laina en las cuatro patas y la angularidad quedó igual que antes', cause:'Se corrigió solo el offset paralelo e ignoró la componente angular, que es la que hace distintas las correcciones delantera y trasera', fix:'Calcular cada par de patas con offset más pendiente por la distancia de esa pata al plano del acoplamiento'},
+    {symptom:'La máquina queda perfecta en frío y a temperatura de operación aparece desalineación vertical sostenida', cause:'Cold target no aplicado, o aplicado con el signo invertido, en un tren con diferencia importante de temperatura entre ambas máquinas', fix:'Calcular ΔL de cada carcasa desde el plano de apoyo a la línea de centro, obtener el diferencial y dejar en frío más alta la máquina que crece menos'},
+    {symptom:'La vibración vuelve a subir tres semanas después de una alineación que quedó dentro de tolerancia', cause:'Paquete excesivo de lainas que actúa como resorte, se comprime con la carga dinámica y cede lentamente', fix:'Rearmar el paquete con el mínimo número de lainas de acero inoxidable, máximo de tres a cinco por pata, limpiando las superficies hasta metal'},
+    {symptom:'Hay que bajar el motor pero sus patas ya apoyan directamente sobre la base y no queda laina que retirar', cause:'Condición base-bound por montaje sin pre-laina inicial', fix:'Subir la máquina estacionaria agregando laina bajo sus patas, o mecanizar la base; en montajes nuevos dejar siempre unos 2 mm de pre-laina bajo la máquina móvil'},
+    {symptom:'La máquina no se puede desplazar más lateralmente porque el perno de anclaje topa contra el borde del agujero', cause:'Condición bolt-bound', fix:'Mecanizar o reposicionar los agujeros de la pata con aprobación de ingeniería, usar pernos de caña rebajada o desplazar la máquina estacionaria en sentido contrario; nunca forzar a golpes'},
+    {symptom:'La alineación está dentro de tolerancia hasta que se aprietan las bridas de succión y descarga', cause:'Pipe strain por cañería mal soportada, bridas no paralelas o soportes de resorte con los pasadores de transporte todavía instalados', fix:'Aflojar las bridas con el dial montado, cuantificar el movimiento, retirar los pasadores de resorte, re-soportar o rehacer el tramo y volver a alinear'},
+    {symptom:'El informe de alineación trae solo lecturas as-left y una pantalla del láser en verde', cause:'Ausencia de as-found, de medición de soft foot, de TIR y de cold target: el informe no es trazable ni auditable', fix:'Devolver el informe nombrando cada ítem faltante y el tiempo estimado para obtenerlo con el equipo todavía accesible, antes de autorizar el cierre del ITR'},
+    {symptom:'El soft foot se corrigió correctamente pero reaparece al llevar los pernos al torque final', cause:'Secuencia de apriete incorrecta, o suciedad, óxido o pintura atrapados bajo el paquete de lainas', fix:'Limpiar hasta metal las superficies de apoyo, rearmar el paquete y apretar en cruz hasta el torque especificado, verificando la deflexión con todos los pernos al valor final'},
+  ],
+  slang:[
+    {term:'Shim pack', translation:'<b>Paquete de lainas</b> — el conjunto de calzas apiladas bajo una pata. Se busca siempre el menor número de piezas posible.'},
+    {term:'Bolt-bound', translation:'<b>Sin margen de perno</b> — el perno de anclaje topa en su agujero y la máquina ya no puede desplazarse más en ese sentido.'},
+    {term:'Base-bound', translation:'<b>Sin margen de base</b> — hay que bajar la máquina pero ya no queda laina que retirar bajo sus patas.'},
+    {term:'Pre-shim', translation:'<b>Pre-laina</b> — espesor de unos 2 mm que se deja bajo cada pata en el montaje inicial para conservar margen de bajada.'},
+    {term:'As-found / As-left', translation:'<b>Como se encontró / como quedó</b> — las dos mediciones obligatorias de cualquier informe de alineación trazable.'},
+    {term:'Cold target', translation:'<b>Objetivo en frío</b> — desalineación intencional a temperatura ambiente para que el tren quede alineado en operación.'},
+    {term:'Jack bolts / Jacking screws', translation:'<b>Tornillos de posicionamiento</b> — tornillos laterales y verticales que permiten mover la máquina de forma controlada en centésimas, en vez de a golpes.'},
+    {term:'Feeler gauge', translation:'<b>Galga de espesores</b> — juego de láminas calibradas para medir el espacio real bajo una pata antes de elegir las lainas.'},
+    {term:'Sweep / Rim reading', translation:'<b>Barrido / lectura de diámetro</b> — el recorrido de 360° del dial sobre el diámetro exterior del acoplamiento.'},
+    {term:'Soft foot routine', translation:'<b>Rutina de pata blanda</b> — procedimiento específico del software láser que debe ejecutarse aparte; no se detecta en la alineación normal.'},
+    {term:'Sign off / Reject', translation:'<b>Firmar / rechazar</b> — la decisión que define el rol del supervisor; siempre acompañada del ítem concreto que falta.'},
+  ],
+  qa:[
+    {q:'A technician hands you a set of dial indicator readings. How do you check whether they are valid before you calculate anything?',
+     a:`I apply the validity rule first: for a full three-sixty sweep, the top reading plus the bottom reading must equal the left reading plus the right reading. That is a geometric consequence of sweeping a circle, so valid readings always satisfy it. If the two sums differ by more than two or three hundredths of a millimetre, the set is physically impossible and I don't calculate anything with it — I send the crew back to repeat it. The usual causes are a loose bracket or indicator bar, sag that varies with angular position instead of staying constant, axial float of the shaft during the sweep, or the indicator tip passing over a keyway or a damaged area of the coupling. I like this rule because it is not a matter of opinion. A technician can argue with me about judgement, but nobody can argue with the arithmetic.`},
+    {q:'Walk me through how you turn dial readings into a shim change at each foot.',
+     a:`Two numbers come out of the readings. The parallel offset is the bottom rim reading divided by two, because the indicator sweeps the full diameter, so the dial travel is twice the actual centreline displacement — forgetting that division is the most common field error and it produces a correction exactly double what you need. The angularity is the bottom face reading divided by the swing diameter of the face, which gives a slope that I usually express in millimetres per hundred millimetres. Then each foot is just similar triangles: the correction at a foot equals the offset plus the slope multiplied by the distance from that foot to the coupling plane. So the front feet and the back feet always get different numbers, and that difference is the angular component. If somebody hands me a correction that is identical at all four feet, I know immediately they corrected the offset and left the angle untouched.`},
+    {q:'Why would you not align a hot process pump to zero?',
+     a:`Because zero at ambient temperature is the wrong target for a machine that runs hot. Each casing grows vertically according to delta L equals L times alpha times delta T, where L is measured from the foot support plane up to the shaft centreline, not from the floor. What matters is the difference between the two machines. If the pump runs at a hundred and eighty degrees and the motor casing at sixty, the pump will grow considerably more, so at operating temperature the pump centreline ends up higher. To compensate, in the cold condition I deliberately leave the motor higher by exactly that differential, so that both centrelines coincide when the train reaches temperature. That value is the cold target, and it comes either from the thermal calculation or from the manufacturer's growth curves. An alignment report on a hot pump that shows a target of zero and never mentions thermal growth is a report that was not finished, even if the laser screen is green.`},
+    {q:'You find seven shims stacked under one foot. What is the technical problem with that?',
+     a:`Every interface between two shims is an imperfect contact surface, so a tall stack behaves mechanically like a spring. It compresses when the hold-down bolts are torqued, it traps air, dirt and moisture between the layers, and it creeps under cyclic load. The practical result is an alignment that degrades on its own within weeks without anybody touching the machine, and vibration that comes back even though the report said within tolerance. Good practice limits the pack to three to five shims per foot, using the fewest pieces possible — one half-millimetre shim rather than five of a tenth — in calibrated stainless steel, because carbon steel corrodes between the foot and the base. And if the thickness required goes beyond a few millimetres, that is not a shimming problem any more: the base needs to be machined or a sole plate fitted.`},
+    {q:'What do you require in an alignment report before you sign it?',
+     a:`As-found and as-left readings, because without as-found I cannot tell whether any work was actually done. Soft foot measured foot by foot, before and after, since that is the precondition for the alignment to mean anything. Total indicated runout on both shafts, to prove nobody spent the shift chasing a bent shaft. The sag value if dial indicators were used, or the identification and calibration status of the laser system. The cold target and where it came from. DBSE verification if there is a spacer coupling. A pipe strain check. Shim thickness, quantity and material at each foot. Final bolt torque and tightening sequence, because the valid alignment is the one measured with the bolts at final torque. And signatures from both the person who executed it and an independent verifier. If something is missing I reject it naming the specific item and how long it takes to obtain while the machine is still accessible, because a rejection without a route to closure is just an obstacle.`},
+    {q:'The contractor shows you a laser report that says WITHIN TOLERANCE. Is that enough?',
+     a:`It is one piece of evidence, not the whole case. A laser system measures the relative position of two shafts at the moment of measurement, and that is all it measures. It does not detect soft foot unless the specific soft foot routine was deliberately run, loosening each bolt in turn. It does not detect pipe strain, because it measures with the piping already bolted up and has no idea what force that piping is applying. It does not detect a bent shaft, which is a separate runout measurement on a single rotating shaft. It knows nothing about thermal growth unless somebody entered a target, so a green screen with a zero target on a hot pump means aligned to the wrong condition. And it has no knowledge of bolt torque, shim quality or DBSE. So my reading of a green report is precise: at that instant the two shafts were where the instrument expected them to be. It does not certify that the machine is correctly installed, or that it will still be aligned next month, or that it is aligned at operating temperature.`},
+    {q:'You need to move the motor sideways but the anchor bolt is already touching the edge of the hole. What do you do?',
+     a:`That is a bolt-bound condition, and the first thing I do is make sure nobody tries to solve it with a sledgehammer, because forcing the machine deforms the hole, damages the thread and gives you movement you cannot measure or repeat. The legitimate options are to machine or reposition the holes in the feet with engineering approval, to fit undercut bolts with a reduced shank that leaves clearance, or to move the stationary machine in the opposite direction, since alignment is relative and that achieves exactly the same thing. The vertical equivalent is base-bound, where you need to lower the machine and there is no shim left to remove — there you either shim up the stationary machine or machine the base. Both situations are largely preventable: on a new installation we leave around two millimetres of pre-shim under each foot of the movable machine precisely so that there is always room to come down.`},
+  ]
+},
+{
+  id:'m19',
+  num:'19',
+  label:'P&ID Aplicado: del Plano al Turnover Package',
+  navDesc:'Trazado de sistemas, marcado por subsistema, walkdown y red-lining',
+  title:'P&ID Aplicado: Trazado de Sistemas, Marcado por Subsistema y Construcción del Turnover Package',
+  subtitle:'Lo que un Supervisor Mecánico hace realmente con un P&ID: recorrer una línea de extremo a extremo, definir el límite de un subsistema, extraer la lista de tags que se convierte en ITRs, hacer un walkdown con el plano en la mano y marcar en rojo lo que el terreno contradice.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. Qué Es y Qué No Es un P&ID</h3>
+      <p>El Módulo 05 cubre la simbología. Este módulo cubre el <strong>uso</strong>: qué haces físicamente con el plano durante un turno. Y para eso conviene empezar por delimitar qué información contiene realmente un P&ID, porque la mayoría de los errores de campo vienen de pedirle al plano algo que nunca prometió.</p>
+      <p>Un P&ID es un <strong>documento contractual</strong> que define, para cada sistema, qué equipos existen, cómo están conectados, con qué diámetro y clase de material, qué instrumentos los controlan y protegen, y cómo deben comportarse las válvulas ante una falla. Es la referencia que gobierna la construcción, el comisionamiento y la operación, y todo cambio sobre él requiere un control formal.</p>
+      <p>Lo que el P&ID <strong>no</strong> es: no está a escala, no indica la ruta física real de la cañería, no te dice por dónde pasa un tramo ni a qué altura, no muestra dimensiones ni elevaciones, y no reemplaza a los isométricos ni a los planos de disposición general. Dos equipos que aparecen uno al lado del otro en el plano pueden estar a cuarenta metros de distancia en la planta. Para la ruta y las dimensiones existen los isométricos; para la ubicación, el plot plan.</p>
+      <p>Tampoco es lo mismo que un <strong>PFD</strong>. El diagrama de flujo de proceso muestra los equipos principales, las corrientes y los balances de materia y energía: sirve para entender qué hace la planta. El P&ID muestra absolutamente todo lo que se instala, incluidas las válvulas de bloqueo, los drenajes, los venteos y los instrumentos: sirve para construirla, probarla y operarla.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. Anatomía del Plano: lo que se Lee Antes de Mirar el Dibujo</h3>
+      <p>Un supervisor con oficio mira primero los bordes del plano y solo después el centro. En el <strong>cajetín</strong> está la información que determina si el plano sirve: número de documento, título, número de <strong>revisión</strong> y su fecha, y el estado de emisión —typically AFC, "Approved For Construction", frente a emisiones anteriores para revisión o comentario. Trabajar con una revisión superada es una de las formas más caras de equivocarse, porque el trabajo se ejecuta bien contra un plano que ya no es válido.</p>
+      <ul>
+        <li><strong>Nubes y triángulos de revisión:</strong> la nube encierra lo que cambió y el triángulo numerado indica en qué revisión. Al recibir una revisión nueva, lo primero es mirar las nubes: te dicen exactamente qué tienes que volver a verificar en terreno.</li>
+        <li><strong>Notas:</strong> las generales valen para todo el plano, las específicas cuelgan de un elemento concreto. Muchas obligaciones de montaje —pendientes mínimas, orientación de válvulas, requisitos de soporte— viven solo en las notas.</li>
+        <li><strong>Holds:</strong> zonas marcadas como información no definitiva. Nada que esté bajo hold se construye ni se cierra.</li>
+        <li><strong>Conectores de continuación (off-page connectors):</strong> las flechas de borde que indican en qué otro P&ID continúa la línea, con el número de ese plano. Son la herramienta principal para trazar un sistema completo.</li>
+        <li><strong>Límites de batería (battery limits):</strong> la frontera entre unidades o entre alcances contractuales. Define dónde empieza y termina tu responsabilidad.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Numeración de Líneas: Decodificar la Etiqueta</h3>
+      <p>Cada línea de proceso lleva una etiqueta que la identifica por completo. El formato varía entre proyectos, pero los campos son casi siempre los mismos. Tomando como ejemplo <strong>6"-P-1204-A1A-H</strong>:</p>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Campo</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">6"</td><td>Diámetro nominal de la línea.</td></tr>
+            <tr><td class="symptom">P</td><td>Código de servicio o del fluido: proceso, vapor, agua de enfriamiento, aire de instrumentos, nitrógeno. Cada proyecto publica su lista.</td></tr>
+            <tr><td class="symptom">1204</td><td>Número secuencial de línea, habitualmente ligado a la unidad o al área.</td></tr>
+            <tr><td class="symptom">A1A</td><td><strong>Clase de material (piping spec).</strong> El campo más importante para un supervisor mecánico: define material de la cañería, rating de las bridas, tipo de junta, requisitos de soldadura y ensayos no destructivos aplicables.</td></tr>
+            <tr><td class="symptom">H</td><td>Código de aislamiento o traceado: térmico, personal, anticondensación, acompañamiento de vapor o eléctrico.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Spec break</h4>
+      <p>El punto del plano donde la clase de material cambia se llama <strong>spec break</strong> y aparece marcado explícitamente. Importa de forma directa al trabajo mecánico porque a partir de ese punto cambian el material, el rating de brida, el tipo de empaquetadura, el torque de apriete y a veces el procedimiento de soldadura calificado. Instalar una brida del lado equivocado de un spec break es un defecto serio y perfectamente evitable leyendo la línea.</p>
+      <p>El spec break también suele coincidir con un cambio en las condiciones de diseño, de modo que marca el límite de un tramo de prueba hidrostática: no se prueban juntos dos tramos de clases distintas a la presión del más alto.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Lo que un Supervisor Mecánico Busca Específicamente en un P&ID</h3>
+      <p>Un ingeniero de proceso lee el P&ID buscando el control; un instrumentista busca los lazos. Un supervisor mecánico lee buscando otra cosa, y es esta lista la que conviene tener incorporada:</p>
+      <ul>
+        <li><strong>Puntos altos y venteos:</strong> todo punto alto necesita un venteo, o el llenado de la línea atrapará aire y la prueba hidrostática no se sostendrá. Es la causa número uno de hidrostáticas que pierden presión sin fuga visible.</li>
+        <li><strong>Puntos bajos y drenajes:</strong> necesarios para vaciar después de la prueba y para el secado. Una línea sin drenaje en el punto bajo queda con agua, y en servicios criogénicos o de hidrocarburo eso es un problema serio.</li>
+        <li><strong>Filtros temporales de arranque:</strong> los strainers cónicos o en T que se instalan en la succión de las bombas para proteger el equipo durante la primera circulación. Hay que saber cuáles son temporales, llevar su registro y tener definido cuándo y quién los retira. Un filtro temporal olvidado es un hallazgo clásico, y colapsado puede destruir una bomba.</li>
+        <li><strong>Bridas de desmontaje y carretes removibles:</strong> definen cómo se abre el sistema para mantenimiento y por dónde se retira un equipo.</li>
+        <li><strong>Placas de orificio y orificios de restricción:</strong> tienen sentido de instalación y requieren tramos rectos aguas arriba y aguas abajo. Montar una placa al revés es un error frecuente y silencioso.</li>
+        <li><strong>Juntas de expansión y soportes de resorte:</strong> traen pasadores de transporte que deben retirarse antes del arranque. Si no se retiran, el soporte actúa como un soporte rígido y transmite esfuerzo a la máquina.</li>
+        <li><strong>PSV y discos de ruptura:</strong> su inventario, su ubicación y qué protegen. Durante una prueba de presión hay que saber cuáles deben retirarse o bloquearse, y sobre todo garantizar que vuelvan a su sitio.</li>
+        <li><strong>Límites del tramo de prueba:</strong> hasta dónde llega cada prueba hidrostática. Suelen coincidir con un spec break o con una válvula de bloqueo, y definen qué se presuriza junto y a qué presión.</li>
+        <li><strong>Conexiones de servicios auxiliares:</strong> vapor, nitrógeno, aire de instrumentos y agua de enfriamiento que llegan al equipo mecánico, y que casi siempre pertenecen a otro sistema con otro cronograma de entrega.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Trazar un Sistema de Extremo a Extremo</h3>
+      <p>Trazar es seguir una línea desde su origen hasta su destino, cruzando todos los planos que haga falta, y anotando todo lo que encuentras en el camino. Es una habilidad manual, y se practica con lápiz de color sobre una copia.</p>
+      <h4>El procedimiento</h4>
+      <ol>
+        <li>Define el <strong>punto de partida</strong>: normalmente un equipo, un límite de batería o un conector de continuación.</li>
+        <li>Sigue la línea de proceso principal marcándola con color. Las líneas de proceso son trazo grueso continuo; las de servicios e instrumentación tienen convenciones distintas y no se confunden si se respeta el grosor.</li>
+        <li>En cada <strong>derivación</strong>, decide si pertenece a tu alcance o no, y anótala. Las derivaciones son el lugar donde se pierde la gente: un bypass no marcado es un tramo que nadie probó.</li>
+        <li>Al llegar a un conector de borde, anota el número del plano siguiente y continúa allí.</li>
+        <li>Lista cada <strong>tag</strong> que encuentres: equipos, válvulas manuales y de control, instrumentos, PSV, filtros, placas de orificio.</li>
+        <li>Marca explícitamente dónde <strong>termina</strong> el sistema: una válvula de bloqueo concreta, una brida, un límite de batería.</li>
+      </ol>
+      <p>El producto de ese trabajo es una <strong>lista de tags</strong>, y esa lista es el insumo de todo lo que viene después. Cada tag genera los ITRs que le corresponden, y el conjunto de esos ITRs es el alcance de trabajo del subsistema.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Marcado por Subsistemas: el P&ID Coloreado</h3>
+      <p>La <strong>sistematización</strong> consiste en dividir la planta en sistemas y subsistemas que puedan comisionarse y entregarse de forma independiente, en vez de entregar la planta entera de una vez. Esa división se materializa físicamente sobre los P&ID: cada subsistema se marca con un color y sus fronteras quedan dibujadas sobre el plano. El resultado, los <strong>system marked-up P&IDs</strong>, es el documento que define el alcance de cada entrega.</p>
+      <h4>Por qué el límite importa tanto</h4>
+      <p>Un límite de subsistema debe caer en un punto que sea <strong>físicamente aislable</strong>: una válvula de bloqueo, una brida ciega, un punto de desconexión real. Si el límite cae en mitad de un tramo soldado, el subsistema no se puede probar ni presurizar ni energizar sin afectar al vecino, y en la práctica no se puede entregar.</p>
+      <p>Los límites mal definidos producen dos problemas característicos: <strong>huecos</strong>, donde un equipo no pertenece a ningún subsistema y aparece sin ITRs tres días antes del arranque; y <strong>solapes</strong>, donde dos contratistas creen que un tramo es del otro y nadie lo prueba. Durante el walkdown de límites, ambos se detectan recorriendo la frontera con el plano marcado en la mano.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        Cuando recibas un subsistema para entregar, lo primero que verificas es su frontera: ¿existe físicamente la válvula o la brida que el plano marca como límite, y está accesible? Un límite que solo existe en el papel es un problema que aparecerá el día de la prueba, con toda la cuadrilla esperando.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Del P&ID al Turnover Package</h3>
+      <p>El <strong>Turnover Package</strong> —también llamado paquete de entrega, MC dossier o TOP según el proyecto— es el expediente que demuestra que un subsistema está construido conforme a diseño y listo para pasar a la siguiente fase. La cadena completa, que conviene poder recitar en una entrevista, va así:</p>
+      <ol>
+        <li>El <strong>P&ID marcado</strong> define el límite del subsistema.</li>
+        <li>Trazando dentro de ese límite se obtiene la <strong>lista de tags</strong>.</li>
+        <li>Cada tag, según su tipo y disciplina, genera sus <strong>ITRs</strong>: registros de inspección y prueba.</li>
+        <li>Lo que no cumple genera <strong>punch items</strong>, clasificados en categoría A —bloquea—, B —no bloquea pero debe cerrarse— y C —cosmético—.</li>
+        <li>Con los ITRs cerrados y sin punch A pendientes se emite el certificado de <strong>Mechanical Completion</strong>.</li>
+        <li>El paquete completo se entrega formalmente a comisionamiento, que lo acepta o lo devuelve con observaciones.</li>
+      </ol>
+      <h4>Qué contiene físicamente el paquete</h4>
+      <ul>
+        <li>Índice y alcance del subsistema, con el P&ID marcado.</li>
+        <li>Lista de tags y matriz de ITRs, mostrando cuáles aplican a cada uno.</li>
+        <li>ITRs firmados: alineación, torque de bridas, pruebas de presión, limpieza y flushing, continuidad y megado, loop checks.</li>
+        <li>Certificados de materiales y trazabilidad, y reportes de ensayos no destructivos de las soldaduras.</li>
+        <li>Certificados de calibración de los instrumentos y del equipo de prueba utilizado.</li>
+        <li>Punch list vigente con categoría, responsable y fecha comprometida.</li>
+        <li>Registros de preservación durante el periodo de almacenamiento y montaje.</li>
+        <li>Planos as-built o marcados en rojo con los cambios de terreno.</li>
+        <li>Certificado de Mechanical Completion y sus firmas.</li>
+      </ul>
+      <p>Un paquete con un ITR firmado pero sin el certificado de calibración del instrumento con que se hizo la medición está incompleto, porque el dato no es trazable. Ese tipo de hallazgo es exactamente lo que un supervisor detecta al revisar, y es también una pregunta habitual de entrevista.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Walkdown y Red-Lining</h3>
+      <p>El <strong>walkdown</strong> es la recorrida física del sistema con el P&ID en la mano, comparando el plano contra lo que realmente está instalado. Es el único mecanismo que tiene un proyecto para descubrir que lo construido difiere del diseño, y se hace varias veces: al cerrar la construcción, al definir los límites de subsistema, y conjuntamente con el cliente antes de la entrega.</p>
+      <h4>Cómo se hace</h4>
+      <ul>
+        <li>Se va con una copia impresa, lápices de color y cámara. El plano se marca en terreno, no de memoria al volver a la oficina.</li>
+        <li>La convención más extendida es <strong>rojo para lo que debe eliminarse o está mal</strong>, <strong>verde o azul para lo que debe agregarse</strong> y amarillo para marcar lo verificado como correcto. Cada proyecto confirma su propio código al inicio.</li>
+        <li>Se verifica tag por tag: que el equipo exista, que su placa coincida con el tag del plano, que las válvulas estén en la posición y orientación indicadas, que existan venteos y drenajes, que los soportes estén instalados y los pasadores de resorte identificados.</li>
+        <li>Cada discrepancia se fotografía y se levanta como punch item con su categoría, no como una nota suelta.</li>
+      </ul>
+      <p>Las marcas rojas se consolidan después en los planos <strong>as-built</strong>, que son los que recibe Operaciones. Un as-built incorrecto es una bomba de tiempo: dentro de cinco años alguien va a aislar un equipo para intervenirlo basándose en ese plano, y si el plano miente, el aislamiento no es real.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Regla de oro</div>
+        Cuando el terreno contradice al plano, el plano se corrige o se justifica, pero nunca se ignora. Y mientras exista la discrepancia, la condición segura es la más restrictiva de las dos.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Revisar un Paquete Ajeno: Qué Mirar en Veinte Minutos</h3>
+      <p>Buena parte del trabajo consiste en revisar lo que entrega otro. Con tiempo limitado, este es el orden que da más hallazgos por minuto:</p>
+      <ol>
+        <li><strong>Revisión de los planos del paquete:</strong> ¿son la última revisión AFC? Si el paquete se armó sobre una revisión superada, todo lo demás queda en duda.</li>
+        <li><strong>Frontera del subsistema:</strong> ¿el límite es físicamente aislable y existe en terreno?</li>
+        <li><strong>Cuadre entre lista de tags y ITRs:</strong> cuenta cuántos tags hay y cuántos ITRs vienen. Los faltantes aparecen solos.</li>
+        <li><strong>Firmas y fechas:</strong> un ITR sin verificador independiente es una autodeclaración; fechas imposibles o todas idénticas indican que se firmó en escritorio.</li>
+        <li><strong>Calibraciones vigentes</strong> del equipo de prueba en la fecha del ensayo.</li>
+        <li><strong>Punch list:</strong> ¿hay categoría A abierta? ¿Las categorías están bien asignadas o hay ítems de seguridad disfrazados de categoría B?</li>
+        <li><strong>Las tres trampas mecánicas habituales:</strong> filtros temporales sin registro de retiro, pasadores de resorte sin confirmar, y PSV retiradas para la prueba sin constancia de reinstalación.</li>
+      </ol>
+      <p>Si rechazas, hazlo por escrito, con el ítem concreto, la referencia documental y la acción necesaria para cerrarlo. Un rechazo sin ruta de cierre no es criterio técnico: es un obstáculo, y a mediano plazo te cuesta la credibilidad que necesitas cuando el hallazgo sea de seguridad.</p>
+    </div>
+  `,
+  failures:[
+    {symptom:'Una hidrostática pierde presión durante la meseta y no hay fuga visible en ninguna brida ni soldadura', cause:'Aire atrapado por un venteo de punto alto cerrado o inexistente, identificable en el P&ID antes de empezar', fix:'Ubicar todos los puntos altos del tramo en el plano, verificar que cada uno tenga venteo accesible, ventear completamente, represurizar y reiniciar el periodo de retención completo'},
+    {symptom:'Se instaló una brida con el rating y la empaquetadura equivocados en un tramo de la línea', cause:'No se identificó el spec break: a partir de ese punto cambian la clase de material, el rating y el tipo de junta', fix:'Verificar la etiqueta de línea a ambos lados del punto, reemplazar la brida y la junta por las de la clase correcta y aplicar el torque de esa especificación'},
+    {symptom:'Tres días antes del arranque aparece un equipo sin ningún ITR asociado y sin responsable', cause:'Hueco de sistematización: el equipo quedó fuera de todos los subsistemas al marcar los P&ID', fix:'Asignarlo formalmente a un subsistema, generar sus ITRs y verificar por walkdown de fronteras si existen otros huecos del mismo origen'},
+    {symptom:'Dos contratistas declaran que un tramo pertenece al alcance del otro y nadie lo ha probado', cause:'Solape o ambigüedad en el límite de subsistema, o límite definido en un punto que no es físicamente aislable', fix:'Recorrer la frontera con el P&ID marcado, redefinir el límite sobre una válvula o brida real, documentar el cambio y reasignar los ITRs correspondientes'},
+    {symptom:'Una bomba falla a los pocos minutos de la primera circulación con daño en el impulsor', cause:'Filtro temporal de arranque colapsado, o retirado antes de tiempo dejando pasar residuos de construcción', fix:'Mantener un registro formal de filtros temporales con ubicación, fecha de instalación y criterio de retiro, e inspeccionarlos tras cada circulación antes de decidir'},
+    {symptom:'Un soporte de resorte no absorbe la dilatación y transmite esfuerzo a la boquilla del equipo', cause:'Pasadores de transporte del resorte no retirados antes del arranque', fix:'Listar desde el P&ID todos los soportes de resorte y juntas de expansión del sistema, verificar y registrar el retiro de cada pasador como punch item cerrado antes del calentamiento'},
+    {symptom:'Después de la prueba de presión no aparece constancia de que la PSV retirada volviera a instalarse', cause:'Ausencia de control del inventario de dispositivos de alivio retirados o bloqueados para la prueba', fix:'Llevar un registro con número de tag, fecha de retiro, responsable y confirmación de reinstalación con set verificado, y no cerrar el paquete sin ese registro completo'},
+    {symptom:'El trabajo se ejecutó correctamente pero contra una revisión del P&ID que ya estaba superada', cause:'Uso de un plano no vigente, o revisión emitida sin que la nueva llegara al frente de trabajo', fix:'Verificar siempre revisión y estado AFC en el cajetín antes de ejecutar, revisar las nubes de la nueva revisión y retirar físicamente las copias obsoletas del frente'},
+    {symptom:'Operaciones aísla un equipo según el plano y descubre que la línea real no corresponde', cause:'As-built incorrecto: las marcas rojas del walkdown nunca se incorporaron al plano definitivo', fix:'Consolidar formalmente todos los red-lines antes de la entrega documental y verificar por muestreo en terreno los tramos modificados'},
+    {symptom:'Un ITR viene firmado pero el dato de la medición no es trazable', cause:'Falta el certificado de calibración vigente del instrumento utilizado en la fecha del ensayo', fix:'Exigir el certificado adjunto al ITR, y si la calibración estaba vencida en esa fecha, repetir la medición con equipo calibrado'},
+  ],
+  slang:[
+    {term:'Line number / Line list', translation:'<b>Número y lista de líneas</b> — la etiqueta que identifica diámetro, servicio, clase de material y aislamiento de cada tramo.'},
+    {term:'Spec break', translation:'<b>Cambio de especificación</b> — punto donde cambia la clase de material, y con ella el rating, la junta y el torque.'},
+    {term:'Marked-up P&ID / System boundary', translation:'<b>P&ID marcado por sistemas</b> — el plano coloreado que define el alcance y la frontera de cada subsistema.'},
+    {term:'Walkdown', translation:'<b>Recorrida de verificación</b> — comparar el plano contra lo realmente instalado, en terreno y con el plano en la mano.'},
+    {term:'Red-line / As-built', translation:'<b>Marcado en rojo / conforme a obra</b> — las correcciones de terreno sobre el plano y el documento final que las incorpora.'},
+    {term:'Off-page connector', translation:'<b>Conector de continuación</b> — la flecha de borde que indica en qué otro plano sigue la línea.'},
+    {term:'Battery limit', translation:'<b>Límite de batería</b> — frontera entre unidades o entre alcances contractuales.'},
+    {term:'Hold', translation:'<b>Zona en espera</b> — información no definitiva en el plano; nada bajo hold se construye ni se cierra.'},
+    {term:'Temporary strainer', translation:'<b>Filtro temporal de arranque</b> — cónico o en T, protege la bomba durante la primera circulación y debe retirarse con registro.'},
+    {term:'Turnover Package (TOP)', translation:'<b>Paquete de entrega</b> — el expediente completo que demuestra que un subsistema está construido conforme a diseño.'},
+    {term:'Gap / Overlap', translation:'<b>Hueco / solape</b> — equipo que no pertenece a ningún subsistema, o tramo que dos contratistas creen del otro.'},
+  ],
+  qa:[
+    {q:'How would you trace a system on a set of P&IDs, and what do you produce at the end?',
+     a:`I start from a defined point — usually a piece of equipment, a battery limit or an off-page connector — and I follow the main process line with a coloured pencil on a printed copy, because tracing is a manual skill and doing it on a screen makes it easy to lose your place. At every branch I decide whether it belongs to my scope and I mark it, since unmarked bypasses are where systems quietly lose a section that nobody tests. When I reach an off-page connector I note the drawing number and carry on there. Along the way I list every tag: equipment, manual and control valves, instruments, relief devices, strainers and orifice plates. And I mark explicitly where the system ends, at a specific isolation valve or flange. What I produce is a tag list, and that list is the input for everything downstream, because each tag generates its own ITRs and the sum of those ITRs is the scope of work for the subsystem.`},
+    {q:'What makes a subsystem boundary a good boundary?',
+     a:`It has to fall at a point that is physically isolable — a block valve, a blind flange, a real disconnection point. If the boundary falls in the middle of a welded run, the subsystem cannot be pressure tested, flushed or energised without affecting its neighbour, so in practice it cannot be handed over independently, which defeats the entire purpose of systemisation. Badly defined boundaries produce two characteristic failures. Gaps, where a piece of equipment belongs to no subsystem and shows up with no ITRs three days before start-up. And overlaps, where two contractors each believe the other owns a section and nobody tests it. Both are found by walking the boundary with the marked-up P&ID in hand, which is why a boundary walkdown is time very well spent.`},
+    {q:'Explain the chain from a P&ID to a Mechanical Completion certificate.',
+     a:`The marked-up P&ID defines the subsystem boundary. Tracing inside that boundary produces the tag list. Each tag, according to its type and discipline, generates its applicable ITRs — alignment and flange torque for mechanical, pressure testing, flushing and cleanliness, continuity and insulation resistance for electrical, loop checks for instrumentation. Anything that does not comply becomes a punch item, categorised as A if it blocks, B if it must be closed but does not block, or C if it is cosmetic. Once the ITRs are closed and no Category A items remain open, the Mechanical Completion certificate is issued, and the package is formally handed over to commissioning, which either accepts it or returns it with findings. The point I would stress is that this is a chain: a weak link anywhere, such as a boundary that is not isolable or a tag that never made it onto the list, surfaces at the very end when it is most expensive to fix.`},
+    {q:'As a mechanical supervisor, what specific things do you look for on a P&ID that a process engineer might not?',
+     a:`I read it for constructability and for testing. High points, because every one of them needs an accessible vent or the hydrotest will never hold pressure, and trapped air is the most common cause of a pressure drop with no visible leak. Low points and drains, so the line can actually be emptied and dried after the test. Temporary start-up strainers, which I need to track by tag with a defined removal criterion, because a forgotten or collapsed strainer destroys a pump. Break flanges and removable spools, because they tell me how the system opens for maintenance. Orifice plates, which have an installation direction and need straight runs. Spring supports and expansion joints, whose transport pins must come out before heat-up. Relief devices, so I know which ones get removed or blocked for a pressure test and, far more importantly, so I can prove they went back. And the auxiliary connections — steam, nitrogen, instrument air, cooling water — because those almost always belong to a different system with a different handover date, which is a scheduling trap.`},
+    {q:'Tell me how you run a walkdown and what you do with the findings.',
+     a:`I go with a printed copy of the current AFC revision, coloured pencils and a camera, and I mark the drawing in the field rather than from memory back in the office. The usual convention is red for what is wrong or must be removed, green or blue for what must be added, and yellow for what has been verified as correct, though I confirm the project's own colour code at the start. I verify tag by tag: that the equipment exists, that the nameplate matches the tag on the drawing, that valves are in the orientation and position shown, that vents and drains are there and accessible, that supports are installed and spring pins identified. Every discrepancy gets photographed and raised as a punch item with a category and an owner, not written as a loose note that disappears. Afterwards the red-lines get consolidated into the as-built drawings, and I treat that step as safety-critical rather than administrative — in five years somebody will isolate equipment based on that drawing, and if it lies, the isolation is not real.`},
+    {q:'You are given a turnover package from a subcontractor and twenty minutes to review it. What do you check?',
+     a:`In this order, because it gives the most findings per minute. First the drawing revisions: if the package was built against a superseded revision, everything else is in doubt. Then the subsystem boundary, to confirm it is physically isolable and actually exists in the field. Then I cross-check the tag list against the ITRs and simply count — the missing ones surface immediately. Then signatures and dates, because an ITR with no independent verifier is a self-declaration, and dates that are all identical or impossible mean it was signed at a desk. Then calibration certificates valid on the date of each test. Then the punch list: any open Category A, and whether categories were honestly assigned or whether a safety item has been dressed up as a B. And finally the three classic mechanical traps — temporary strainers with no removal record, spring pins not confirmed as removed, and relief valves taken out for testing with no evidence of reinstallation. If I reject it, I do it in writing with the specific item, the document reference and what is needed to close it, because a rejection without a route to closure costs me the credibility I will need later when the finding is a safety one.`},
+  ]
+},
+{
+  id:'m20',
+  num:'20',
+  label:'El Rol y la Entrevista de Supervisor Mecánico',
+  navDesc:'Qué hace realmente, PTW y Zero Harm, y cómo presentarte',
+  title:'Supervisor Mecánico en un EPC Internacional: el Rol Real y Cómo Presentarte para Él',
+  subtitle:'Qué se espera de un Supervisor Mecánico en obra, en qué se diferencia de un Commissioning Engineer y de un capataz, cómo se vive un turno desde el permiso de trabajo hasta el parte diario, y cómo construir una narrativa de entrevista honesta y sólida para este perfil.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. Qué Hace Realmente un Supervisor Mecánico</h3>
+      <p>El título existe en casi todos los megaproyectos y significa aproximadamente lo mismo en todos: es la persona responsable de que el trabajo mecánico de un frente se ejecute <strong>seguro, conforme a diseño y en el plazo comprometido</strong>. No es un cargo de escritorio ni uno puramente manual: es el punto donde la ingeniería, la seguridad y la productividad se encuentran con la cuadrilla.</p>
+      <p>Sus responsabilidades típicas son dirigir a los equipos de montaje mecánico, asegurar que cada trabajo tenga su permiso y su análisis de riesgos vigentes, verificar que lo ejecutado cumpla el plano y la especificación, llevar el avance y el reporte diario, gestionar materiales y herramientas del frente, levantar y cerrar punch items, y actuar como la primera línea de decisión cuando algo no sale como estaba previsto.</p>
+      <h4>En qué se diferencia de los roles vecinos</h4>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Rol</th><th>Su pregunta central</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">Capataz o foreman</td><td>¿Cómo organizo a la gente y las herramientas para ejecutar esta tarea hoy?</td></tr>
+            <tr><td class="symptom">Supervisor Mecánico</td><td>¿Este trabajo está seguro, bien hecho y conforme a plano, y lo acepto o lo rechazo?</td></tr>
+            <tr><td class="symptom">Field Engineer</td><td>¿Cómo se resuelve técnicamente esta interferencia o esta desviación de diseño?</td></tr>
+            <tr><td class="symptom">Commissioning Engineer</td><td>¿Este sistema funciona como fue diseñado, y puedo certificarlo para arranque?</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La frontera que más importa en una entrevista es la última. Construcción y montaje <strong>entregan</strong>; comisionamiento <strong>recibe y prueba</strong>. El Supervisor Mecánico vive del lado que entrega, y por eso su criterio de aceptación es el filtro que determina cuánto trabajo rehecho aparece más adelante. Un supervisor que firma por presión de cronograma traslada el problema a una fase donde cuesta diez veces más resolverlo.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. Un Turno Real, de Principio a Fin</h3>
+      <p>Describir bien un turno es una de las formas más eficaces de demostrar que entiendes el oficio, y es una pregunta frecuente.</p>
+      <ul>
+        <li><strong>Antes del turno:</strong> revisión del plan del día contra el look-ahead, confirmación de que los permisos están solicitados, que los materiales y el equipo de izaje están disponibles y que no hay interferencias con otras disciplinas.</li>
+        <li><strong>Charla de inicio (pre-task briefing o toolbox talk):</strong> con toda la cuadrilla, se repasa qué se va a hacer, los riesgos específicos de ese trabajo, las medidas de control, quién hace qué, y se confirma que todos entendieron. Es también el momento de recordar explícitamente la autoridad de detener el trabajo.</li>
+        <li><strong>Apertura de permisos y verificación en el punto de trabajo:</strong> el permiso se valida en terreno, no en la oficina. Se comprueba que las condiciones descritas correspondan a la realidad y que los aislamientos estén efectivamente puestos.</li>
+        <li><strong>Durante la ejecución:</strong> recorridas de verificación, resolución de interferencias, control de calidad sobre los puntos críticos —torque, alineación, soldadura, soporte— y registro de lo que se va completando.</li>
+        <li><strong>Al cierre:</strong> devolución de permisos, orden y limpieza del frente, parte diario con avance real y horas, y actualización del look-ahead con lo que se destrabó y lo que se trabó.</li>
+      </ul>
+      <p>El <strong>look-ahead</strong> de dos o tres semanas merece mención aparte: es la lista del trabajo previsto con todos sus prerrequisitos —sistema predecesor entregado, permiso posible, gente calificada disponible, equipo de prueba calibrado, representante del fabricante confirmado, procedimiento aprobado—. Su valor es convertir los problemas de la semana que viene en problemas de hoy, que es mientras todavía se pueden resolver.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Zero Harm y la Autoridad de Detener el Trabajo</h3>
+      <p>"Zero Harm" es la formulación que usan muchos EPC internacionales —y Técnicas Reunidas entre ellos— para expresar que ningún objetivo de producción justifica una lesión. En la práctica diaria se traduce en unas pocas conductas concretas que un supervisor encarna o no encarna, y que un entrevistador detecta rápido.</p>
+      <ul>
+        <li><strong>Stop Work Authority:</strong> cualquier persona, de cualquier nivel, puede detener un trabajo si percibe una condición insegura, sin necesidad de justificarse primero y sin consecuencias por hacerlo. El papel del supervisor es doble: ejercerla él mismo y, sobre todo, <strong>respaldar visiblemente</strong> a quien la ejerce. Una cuadrilla aprende en una sola ocasión si detener el trabajo tiene costo personal, y a partir de ahí nadie detiene nada.</li>
+        <li><strong>Reporte de casi-accidentes:</strong> un near miss reportado es información gratis sobre un accidente que todavía no ocurrió. Un frente donde no se reportan near misses no es un frente seguro: es un frente donde la gente no reporta.</li>
+        <li><strong>Las reglas que salvan vidas:</strong> trabajo en altura, espacios confinados, izaje y cargas suspendidas, energías peligrosas y LOTO, excavaciones, trabajo en caliente, tránsito vehicular. Son las categorías donde ocurren las fatalidades, y donde no existen atajos aceptables.</li>
+        <li><strong>SIMOPS:</strong> operaciones simultáneas. El riesgo rara vez está en tu tarea aislada: está en que tu tarea coincida con otra. Soldar bajo un andamio donde otro está granallando, o izar sobre una zona donde hay gente trabajando, son riesgos que solo se ven coordinando entre disciplinas.</li>
+      </ul>
+      <div class="field-alert">
+        <div class="alert-tag">Regla innegociable</div>
+        En una entrevista para este perfil, una sola respuesta que sugiera que acortarías por cronograma en seguridad o en documentación cierra el proceso, por bueno que sea el resto. No es retórica: es literalmente el primer filtro.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. El Permiso de Trabajo desde el Lado del Supervisor</h3>
+      <p>El Módulo 04 explica el sistema de permisos y el LOTO. Lo que cambia desde la silla del supervisor es que tú eres quien <strong>solicita, verifica y devuelve</strong>, y quien responde si algo se ejecutó fuera de sus condiciones.</p>
+      <ul>
+        <li><strong>Antes de que la cuadrilla toque nada</strong> verificas que el permiso esté vigente, que corresponda a ese trabajo y a esa ubicación exacta, que el JSA esté hecho con la gente que va a ejecutar —no copiado de otro trabajo—, que los aislamientos y bloqueos estén físicamente puestos y verificados en condición de energía cero, que las mediciones atmosféricas se hayan tomado si aplica, y que el equipo de rescate o el vigía estén donde deben estar.</li>
+        <li><strong>Un permiso vencido detiene el trabajo</strong>, aunque falten quince minutos para terminar. Es uno de los innegociables clásicos y una pregunta de entrevista habitual.</li>
+        <li><strong>Un cambio en el alcance invalida el permiso.</strong> Si la tarea cambia, se revisa el JSA y se emite un permiso acorde. "Ya que estamos aquí, aprovechamos y hacemos también esto" es la frase que precede a buena parte de los accidentes.</li>
+        <li><strong>La devolución</strong> es parte del trabajo: cerrar el permiso, retirar bloqueos con el procedimiento inverso, confirmar que no queda nadie expuesto y dejar el frente en condición segura.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Calidad, Avance y el Parte Diario</h3>
+      <p>El supervisor sostiene a la vez dos cosas que tiran en direcciones opuestas: la productividad del frente y la calidad de lo ejecutado. Resolver bien esa tensión es la mitad del oficio.</p>
+      <h4>Puntos de control de calidad mecánica</h4>
+      <p>No todo se verifica con la misma intensidad. Los puntos donde un defecto es caro o irreversible se verifican siempre: alineación de equipo rotativo, torque y secuencia de apriete de uniones bridadas, limpieza interna antes de cerrar un sistema, soportes y sus pasadores, preservación de equipos almacenados, y las uniones soldadas críticas con sus ensayos no destructivos. Un defecto detectado antes de cerrar un sistema cuesta horas; el mismo defecto detectado en comisionamiento cuesta días y a veces obliga a abrir cañería ya probada.</p>
+      <h4>Reportar avance con credibilidad</h4>
+      <p>El avance se mide contra reglas de crédito acordadas, no contando actividades. Y el principio que sostiene todo lo demás: <strong>nunca reportes avance que no puedas sostener con evidencia</strong>. Si informas un ochenta por ciento y una verificación conjunta encuentra sesenta, todo lo que digas después queda en duda, incluidas tus advertencias de seguridad. La credibilidad es la herramienta de trabajo principal del puesto, y se gasta una sola vez.</p>
+      <p>Un buen parte diario dice qué se completó con evidencia, qué se avanzó parcialmente, qué quedó bloqueado y <strong>por quién o por qué</strong>, qué horas se consumieron, y qué se necesita para mañana. Un bloqueo escrito como "esperando ingeniería" no consigue nada; escrito como "falta la revisión C del isométrico 1204 para soldar las uniones 14 a 18, solicitada el martes a Juan Pérez, bloquea a cuatro soldadores desde el jueves" consigue una decisión.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Dirigir una Cuadrilla Multicultural</h3>
+      <p>En un megaproyecto internacional conviven nacionalidades, idiomas y culturas de trabajo distintas, y una parte apreciable de los incidentes tiene su origen en una instrucción que se entendió a medias.</p>
+      <ul>
+        <li><strong>Verifica la comprensión, no la asiente.</strong> En muchas culturas asentir significa "te escucho", no "entendí". La técnica que funciona es pedir que repitan con sus palabras qué van a hacer y en qué orden.</li>
+        <li><strong>Inglés técnico simple.</strong> En obra, el inglés de trabajo es un conjunto acotado de términos y frases. Hablar claro y despacio con vocabulario técnico correcto funciona mejor que un inglés fluido lleno de expresiones idiomáticas.</li>
+        <li><strong>Apóyate en dibujos.</strong> Un croquis en una libreta cruza cualquier barrera de idioma, y además deja constancia.</li>
+        <li><strong>Corrige la conducta, no a la persona, y nunca delante del grupo</strong> salvo que sea una condición insegura inmediata, donde la corrección es pública e instantánea por definición.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. La Entrevista: Qué Evalúan y en Qué Orden</h3>
+      <p>Para este perfil, un EPC evalúa aproximadamente en este orden: <strong>criterio de seguridad</strong>, <strong>capacidad de dirigir gente</strong>, <strong>disciplina documental</strong>, profundidad técnica en las especialidades del puesto, comportamiento bajo presión, e idioma. Que lo técnico aparezca en cuarto lugar sorprende a mucha gente, pero es coherente: un error técnico se corrige, un error de criterio de seguridad mata a alguien.</p>
+      <h4>Las preguntas que aparecen casi siempre</h4>
+      <ul>
+        <li>Cuéntame un trabajo que rechazaste y cómo manejaste la conversación. <em>Evalúa si tienes criterio propio y si sabes sostenerlo sin romper la relación.</em></li>
+        <li>Son las once de la noche, falta un ítem de documentación y el cliente presiona para firmar. <em>Evalúa si cedes en un innegociable bajo presión.</em></li>
+        <li>¿Cómo detectas que un informe de alineación no es confiable? <em>Es la pregunta técnica central del puesto. El Módulo 18 es la respuesta completa.</em></li>
+        <li>Un trabajador se niega a hacer una tarea porque la considera insegura y tú crees que es segura. <em>Evalúa si respaldas la autoridad de parar o si la erosionas.</em></li>
+        <li>¿Cómo organizas un frente con tres cuadrillas y una sola grúa? <em>Evalúa planificación real y manejo de SIMOPS.</em></li>
+        <li>Describe tu rutina desde que llegas a la obra hasta que te vas. <em>Evalúa si has vivido un turno o solo lo has leído.</em></li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Construir Tu Narrativa sin Inventar Nada</h3>
+      <p>Si vienes de un perfil distinto —logística, operaciones, mantenimiento, centro de distribución— la pregunta de la experiencia aparecerá sí o sí, y la peor estrategia es rodearla. La estructura que funciona tiene tres movimientos y un cierre, y es la misma que el Módulo 17 desarrolla para comisionamiento, adaptada a este puesto.</p>
+      <ol>
+        <li><strong>Reconocerlo de frente, sin disculparse.</strong> Reconocer una limitación con serenidad proyecta seguridad; rodearla proyecta exactamente lo contrario, y además el entrevistador ya lo sabe porque tiene tu CV delante.</li>
+        <li><strong>Nombrar activos concretos, no adjetivos.</strong> Formación de ingeniero mecánico, con equipos rotativos y mecánica de fluidos como base. <strong>Experiencia real dirigiendo gente</strong>: turnos, cuadrillas, asignación de trabajo, control de cumplimiento, manejo de conflicto — eso transfiere directamente y es justamente lo que muchos candidatos técnicos no tienen. Experiencia en <strong>coordinación con terceros</strong> y en rendir cuentas con datos verificables. Y conocimiento técnico específico del puesto, demostrable: cálculo de alineación, lectura de P&ID, criterios de aceptación.</li>
+        <li><strong>Demostrarlo de inmediato con un ejemplo técnico.</strong> La mejor prueba de que entiendes el oficio es hablar como alguien que lo entiende. Un cálculo de alineación completo, con el cold target incluido, dicho con naturalidad, vale más que cualquier afirmación sobre tus capacidades.</li>
+      </ol>
+      <p><strong>El cierre:</strong> humildad activa. Vas a aprender de los supervisores y técnicos con más terreno, y eres de los que preguntan antes de suponer — que en trabajo mecánico es además el hábito seguro.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        Nunca nombres un software, una norma o un equipo que no domines. La segunda pregunta siempre llega, y quedar expuesto en una mentira pequeña contamina todo lo demás que dijiste, incluido lo que era cierto.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Las Preguntas que Haces Tú</h3>
+      <p>Preguntar bien al final demuestra que entiendes cómo funciona un proyecto, y es gratis. Cuatro que funcionan para este perfil:</p>
+      <ul>
+        <li><strong>¿En qué fase está el proyecto y qué sistemas se entregan primero?</strong> Te dice cómo serían realmente tus primeros meses, y demuestra que piensas en términos de sistemas y entregas.</li>
+        <li><strong>¿Cuál es el tamaño del frente que supervisaría y cómo está organizado: por área o por sistema?</strong> Demuestra que sabes que esa distinción existe y que cambia la forma de trabajar.</li>
+        <li><strong>¿Qué sistema de completions usan?</strong> Nombrar que conoces los habituales —ProCoSys, WinPCS, GoCompletions, las suites de Hexagon y Aveva— sin afirmar que dominas ninguno, es honesto y demuestra que te preparaste.</li>
+        <li><strong>¿Cómo funcionan la mobilización y la inducción, y cuál es el régimen de rotación?</strong> Es una pregunta práctica y legítima, y abre la conversación sobre condiciones sin que parezca que es lo único que te interesa.</li>
+      </ul>
+      <p>Y sobre la rotación, conviene tener una respuesta pensada de verdad, no improvisada: jornadas largas, semanas de seis días, vida de campamento y periodos largos lejos de casa. Haberlo conversado en casa y decirlo con naturalidad es una señal de madurez; descubrirlo a mitad de la primera rotación es la forma más común de que una contratación falle.</p>
+    </div>
+  `,
+  failures:[
+    {symptom:'La cuadrilla deja de reportar condiciones inseguras y de usar la autoridad de parar el trabajo', cause:'Alguien ejerció la Stop Work Authority y recibió una reacción negativa o una burla que nadie corrigió', fix:'Respaldar pública y explícitamente a quien detiene un trabajo, aunque la condición resulte no ser peligrosa, y revisar el incidente en la charla de inicio como ejemplo del comportamiento esperado'},
+    {symptom:'Se ejecutó una tarea adicional aprovechando que la cuadrilla ya estaba en el lugar', cause:'Cambio de alcance sin revisar el análisis de riesgos ni emitir un permiso acorde a la nueva tarea', fix:'Detener el trabajo, rehacer el JSA con la gente que va a ejecutar y emitir el permiso correspondiente antes de continuar; dejar el caso como lección aprendida del frente'},
+    {symptom:'Un trabajo continuó más allá de la vigencia del permiso porque faltaba poco para terminar', cause:'Tratar el permiso como un trámite administrativo en vez de como la autorización que define las condiciones bajo las que el trabajo es seguro', fix:'Detener el trabajo al vencimiento sin excepciones, renovar el permiso y reforzar el criterio en la charla de inicio; el tiempo de renovación se planifica en el look-ahead'},
+    {symptom:'El avance reportado por el frente no coincide con lo que encuentra una verificación conjunta', cause:'Avance estimado en vez de medido, o reportado contra actividades contadas en lugar de reglas de crédito acordadas', fix:'Reconstruir el avance con evidencia verificable por actividad, corregir el reporte hacia abajo de inmediato y acordar reglas de crédito explícitas con el cliente'},
+    {symptom:'Una instrucción se ejecutó de forma distinta a la indicada por una cuadrilla de otro idioma', cause:'Se verificó el asentimiento en vez de la comprensión; asentir no significa haber entendido en todas las culturas de trabajo', fix:'Pedir siempre que repitan con sus palabras qué van a hacer y en qué orden, apoyarse en croquis y usar inglés técnico simple sin expresiones idiomáticas'},
+    {symptom:'Dos disciplinas trabajan simultáneamente en la misma vertical y una expone a la otra', cause:'Falta de coordinación SIMOPS: el riesgo no estaba en cada tarea por separado sino en su coincidencia', fix:'Coordinar el plan diario entre disciplinas, reflejar las operaciones simultáneas en el permiso y separar en tiempo o en espacio los trabajos incompatibles'},
+    {symptom:'Un defecto mecánico aparece durante el comisionamiento en un sistema ya cerrado y probado', cause:'Punto de control de calidad omitido durante el montaje por presión de cronograma', fix:'Definir y respetar los puntos de verificación irrenunciables — alineación, torque, limpieza interna, soportes y pasadores — y documentarlos antes de cerrar cualquier sistema'},
+    {symptom:'Un bloqueo reportado durante semanas no se resuelve y nadie se hace cargo', cause:'El bloqueo se reportó de forma genérica, sin responsable nombrado, sin impacto cuantificado y sin acción solicitada concreta', fix:'Reescribirlo nombrando el documento o recurso faltante, la persona responsable, la fecha de solicitud, cuántas personas quedan detenidas y el impacto en días sobre la ruta crítica'},
+  ],
+  slang:[
+    {term:'Stop Work Authority', translation:'<b>Autoridad de detener el trabajo</b> — derecho de cualquier persona a parar una tarea insegura sin justificarse primero ni sufrir consecuencias.'},
+    {term:'Toolbox talk / Pre-task briefing', translation:'<b>Charla de inicio</b> — reunión breve con la cuadrilla antes de comenzar, sobre la tarea, sus riesgos y sus controles.'},
+    {term:'Look-ahead', translation:'<b>Plan de dos a tres semanas</b> — el trabajo previsto con todos sus prerrequisitos, que convierte los problemas de mañana en problemas de hoy.'},
+    {term:'SIMOPS', translation:'<b>Operaciones simultáneas</b> — trabajos distintos coincidiendo en tiempo y espacio, donde el riesgo nace de la coincidencia.'},
+    {term:'Near miss', translation:'<b>Casi-accidente</b> — evento sin consecuencias que pudo haberlas tenido; es información gratis sobre un accidente futuro.'},
+    {term:'Manpower / Headcount', translation:'<b>Dotación</b> — la cantidad de personas asignadas a un frente, y la unidad en que se discute la productividad.'},
+    {term:'Backcharge', translation:'<b>Cargo retroactivo</b> — costo que se traslada al contratista responsable de un retrabajo o de un daño.'},
+    {term:'Rework', translation:'<b>Retrabajo</b> — trabajo que hay que rehacer. La métrica que más daña un proyecto y la que un buen supervisor minimiza aceptando bien.'},
+    {term:'Hand over / Take over', translation:'<b>Entregar / recibir</b> — el acto formal en que un sistema pasa de construcción a comisionamiento, con su paquete documental.'},
+    {term:'Rotation / FIFO', translation:'<b>Régimen de rotación</b> — el ciclo de semanas en obra y días de descanso, con vuelos de entrada y salida.'},
+  ],
+  qa:[
+    {q:'Tell me about a time you rejected work. How did you handle the conversation?',
+     a:`The principle I work by is that a rejection has to come with three things: the specific item, the document that supports it, and a route to closure. Without those it is not technical judgement, it is just an obstacle, and it costs me credibility I will need later when the finding is a safety one. So in practice I name exactly what is missing, I reference the specification or the procedure rather than my opinion, and I say what it would take to close it and roughly how long. I also try very hard to separate the work from the person — the conversation is about the item, never about whether somebody is careless. And I do it in writing, not because I distrust people, but because a verbal rejection disappears and a written one gets resolved. What I have found is that contractors rarely argue with a rejection that tells them exactly how to pass; they argue with rejections that feel arbitrary.`},
+    {q:'It is eleven at night, the client is pushing to sign, and one documentation item is missing. What do you do?',
+     a:`I don't sign it. And the reason I give is not "it's the procedure" — I explain what is actually at risk. If the missing item is the soft foot measurement on an alignment, then what I would be signing is a statement that something was verified when it was not, and that statement is what the next ten people downstream will rely on. But I don't just stop at no. I come to that conversation with information: exactly what is missing, why it matters, what it takes to obtain it, and how long. Very often the honest answer is that it takes twenty minutes while the machine is still accessible, which turns an argument into a task. If it genuinely cannot be obtained tonight, then the item goes on the punch list with its category and an owner, and we are explicit about what has and has not been verified. What I will not do is make the record say something that is not true, because the entire system of certificates only works if the signatures mean something.`},
+    {q:'How do you tell quickly whether an alignment report is trustworthy?',
+     a:`I look for four things in the first thirty seconds. Whether there are as-found readings and not only as-left, because without as-found I cannot tell whether work was actually done. Whether soft foot was measured foot by foot before alignment, since the alignment number means nothing if the machine distorts when it is bolted down. Whether a cold target appears and where it came from, which matters enormously on a hot pump — a report showing a target of zero on a machine running at a hundred and eighty degrees is wrong even if the laser says within tolerance. And whether the instrument is identified with a valid calibration. After that I check the arithmetic: the dial readings have to satisfy the rule that top plus bottom equals left plus right, and I can recalculate the shim change at each foot from the offset and the angularity in about two minutes. If the front and back feet got the same correction, somebody corrected the offset and ignored the angle.`},
+    {q:'A worker refuses a task because he considers it unsafe, and you believe it is safe. What do you do?',
+     a:`I stop the task first and discuss it afterwards, in that order, without exception. The reason is that Stop Work Authority only exists if it is real: a crew learns in a single incident whether stopping work has a personal cost, and once they learn that it does, nobody stops anything ever again — and the next thing that gets missed will be something genuinely dangerous. So I thank him for raising it, I go and look at the condition with him, and I listen to what he is seeing, because quite often the person with his hands on the work is seeing something I am not. If after looking at it the condition really is controlled, I explain why, specifically, until he agrees — not until he goes quiet. If he still is not comfortable, I escalate to HSE rather than overrule him. And if he was right, I say so publicly, because that is what makes the next person speak up.`},
+    {q:'You have three crews and one crane for the shift. How do you organise the front?',
+     a:`I plan it the day before, not that morning, because by the morning the options have already closed. I sequence the crane work by what unblocks the most downstream activity rather than by what is most convenient, and I give each crew work that does not depend on the crane for the periods when they do not have it, so nobody is standing still. Then I look at the interactions, which is where the real risk is: lifting over an area where another crew is working is a SIMOPS problem, so either the work below stops during the lift or the lift moves. That gets coordinated with the other disciplines and reflected in the permits, not agreed verbally between foremen. And I build in the fact that the first lift of the day always takes longer than planned, so a schedule with no slack in it is a schedule that will fail by mid-morning and take the whole shift with it.`},
+    {q:'You have supervised teams, but not on an EPC construction site. Why should we hire you?',
+     a:`You're right, and I'm not going to talk around it — my supervision experience was built in a different industry. Let me tell you what transfers and what I have done about what does not. What transfers is the part that is hardest to teach: running shifts, assigning work to crews, holding people to a standard, handling conflict, reporting with numbers that have to hold up when somebody checks them, and coordinating with third parties who have their own priorities. I have done that daily with real consequences. What does not transfer automatically is the technical depth this role needs, so I have worked on it deliberately and specifically: precision alignment to the point of being able to validate a set of dial readings and calculate the shim change at each foot including the cold target; P&ID reading to the point of tracing a system, understanding where a subsystem boundary has to fall and why, and knowing what a turnover package must contain; plus the fundamentals of ASME B31.3 pressure testing, the permit system and completions management. And I'm clear about the non-negotiables: I don't sign what I haven't verified, and I don't let work run under an expired permit. I know I will be learning from people with far more site time than me, and I ask before I assume, which on mechanical work is the safe habit anyway.`},
+  ]
 }
 ];
 
@@ -3483,6 +4055,95 @@ m17:{
     {q:'"El cliente presiona por el arranque y queda un punch A abierto." ¿Qué respondes y por qué esa pregunta?',
      a:'La pregunta evalúa si <b>cedes en un innegociable bajo presión</b>. La respuesta es que no autorizo el RFSU: un punch de categoría A es por definición algo que afecta seguridad u operabilidad y bloquea el arranque; no es una preferencia personal, es lo que significa la categoría, y todo el sistema de clasificación pierde su sentido si se vuelve negociable. Pero no me quedo en el "no": llego a la conversación <b>con información</b> — qué es exactamente el ítem, por qué es categoría A, qué se necesita para cerrarlo, cuánto toma realmente y qué recursos requiere. Si hay un argumento técnico genuino de que fue mal clasificado, esa es una discusión legítima con ingeniería y el representante del cliente, pero tiene que ser una <b>recategorización documentada por motivos técnicos</b>, no una excepción por cronograma. Mi trabajo ahí es darle al proyecto una decisión real con información real, no ser un obstáculo ni ceder.',
      check:['Sostener el no negociable','Explicar por qué, sin apoyarse solo en "es el procedimiento"','Aportar información y un plan de cierre, no solo negarse','Distinguir recategorización técnica de excepción por cronograma']}
+  ]
+},
+
+m18:{
+  prereq:'Módulo 02 (Alineación Eje-Eje y Soft Foot). Conviene tener fresco el Módulo 14 para la parte de apernado.',
+  objectives:[
+    'Validar un juego de lecturas de dial antes de calcular nada con él.',
+    'Convertir lecturas en offset, angularidad y corrección concreta en cada pata.',
+    'Aplicar el cold target y entender por qué el objetivo en frío no es cero.',
+    'Auditar un paquete de lainas y resolver bolt-bound y base-bound.',
+    'Decidir con argumento documentado si un informe de alineación se firma o se rechaza.'
+  ],
+  quick:'La alineación tiene dos números: <b>offset</b>, que es la mitad de la lectura inferior de rim, y <b>angularidad</b>, que es la lectura de cara dividida por el diámetro de barrido. Con esos dos, cada pata sale por triángulos semejantes: <b>offset más pendiente por la distancia</b>. En máquina caliente el objetivo no es cero sino el <b>cold target</b>, que es el crecimiento diferencial entre ambas carcasas. Y un informe en verde no certifica un montaje correcto: el láser no ve soft foot, ni pipe strain, ni eje doblado, ni torque, ni lainas.',
+  analogy:'Piensa en el eje del motor como <b>una regla apoyada en una mesa inclinada</b>. El offset te dice a qué altura está la regla justo en el borde de la mesa; la angularidad te dice con qué inclinación se aleja. Con esos dos datos puedes decir exactamente a qué altura está la regla en cualquier punto, y las patas simplemente son dos puntos concretos. Por eso la corrección delantera y la trasera nunca son iguales: si lo fueran, la regla estaría plana y no habría ángulo que corregir. Y el cold target es saber que, al calentar, la mesa entera va a subir por un lado: no quieres la regla horizontal <i>ahora</i>, la quieres horizontal <i>después</i>.',
+  feynman:[
+    {q:'Un técnico te entrega lecturas de dial. Antes de calcular nada, ¿qué haces y por qué?',
+     a:'Aplico la <b>regla de validación</b>: la lectura de las 12 más la de las 6 tiene que ser igual a la de las 3 más la de las 9. Es una consecuencia geométrica de barrer un círculo, así que las lecturas válidas la cumplen <b>siempre</b>. Si las dos sumas difieren más de dos o tres centésimas, el juego es físicamente imposible y no calculo nada con él: se repite la medición. Las causas habituales son soporte o barra flojos, sag que varía con la posición angular en vez de ser constante, juego axial del eje durante el giro, o la punta del dial pasando por un chavetero o una zona dañada. Lo que hace valiosa esta regla es que <b>no es materia de opinión</b>: un técnico puede discutirme un criterio, pero nadie discute una suma.',
+     check:['Enunciar la regla correctamente','Explicar por qué es obligatoria y no una recomendación','Dar el margen de tolerancia aproximado','Nombrar al menos tres causas físicas del error']},
+    {q:'Haz el cálculo completo en voz alta: lectura de rim a las 6 de −0,60 mm, cara a las 6 de +0,15 mm, diámetro de barrido 200 mm, patas a 180 y 600 mm.',
+     a:'<b>Offset</b>: 0,60 dividido entre dos, porque el dial recorre el diámetro y por tanto marca el doble del desplazamiento del centro, da <b>0,30 mm con el motor alto</b>. <b>Pendiente</b>: 0,15 entre 200 da 0,00075 mm por milímetro, o sea <b>0,075 mm por cada 100 mm</b>; como la separación es mayor abajo, el extremo trasero del motor está alto y la corrección crece al alejarse del acoplamiento. <b>Patas delanteras</b>: 0,30 más 0,00075 por 180, igual a <b>0,435 mm altas</b>. <b>Patas traseras</b>: 0,30 más 0,00075 por 600, igual a <b>0,75 mm altas</b>. Instrucción de trabajo: retirar unas 0,44 mm de laina adelante y 0,75 mm atrás. Y la comprobación de sentido común: si están altas, se quita laina.',
+     check:['Dividir la lectura de rim entre dos y explicar por qué','Calcular la pendiente respecto al diámetro de barrido','Aplicar offset más pendiente por distancia en cada pata','Dar correcciones distintas adelante y atrás','Verificar el sentido antes de dar la orden']},
+    {q:'¿Por qué no alineas a cero una bomba de proceso caliente, y cómo cambia eso el cálculo anterior?',
+     a:'Porque cero a temperatura ambiente es la condición equivocada para una máquina que opera caliente. Cada carcasa crece según <b>ΔL = L × α × ΔT</b>, midiendo L desde el plano de apoyo de las patas hasta la línea de centro del eje, no desde el suelo. Lo que importa es la <b>diferencia</b> entre ambas máquinas. Si la bomba crece 0,41 mm y el motor 0,11 mm, el diferencial es 0,30 mm y sube más la bomba, así que en frío el motor debe quedar <b>0,30 mm más alto</b>. Ese target se resta de las correcciones: las patas delanteras pasan de 0,435 a <b>0,14 mm a retirar</b> y las traseras de 0,75 a <b>0,45 mm</b>. El cálculo entero cambió, y por eso un informe de máquina caliente que declara objetivo cero y no menciona crecimiento térmico está incompleto aunque el láser muestre verde.',
+     check:['Plantear la fórmula y medir L desde el plano de apoyo','Trabajar con el diferencial, no con cada crecimiento por separado','Decir correctamente qué máquina queda más alta en frío','Restar el target y dar las dos correcciones nuevas']},
+    {q:'Un contratista te muestra un informe láser en verde. Enumera lo que ese informe NO certifica.',
+     a:'El láser mide <b>la posición relativa de dos ejes en el instante de la medición</b>, y nada más. No detecta <b>soft foot</b> salvo que se haya ejecutado deliberadamente la rutina específica aflojando perno por perno. No detecta <b>pipe strain</b>, porque mide con la cañería ya apernada y no sabe qué fuerza está aplicando. No detecta un <b>eje doblado</b>: el TIR es una medición aparte sobre un eje girando solo. No sabe nada de <b>crecimiento térmico</b> salvo que alguien haya ingresado un target, de modo que verde con target cero en una bomba caliente significa alineado a la condición equivocada. No sabe el <b>torque</b> de los pernos, ni cuántas lainas hay ni de qué material. Y no verifica el <b>DBSE</b> de un espaciador. La formulación precisa es: certifica que en ese momento los dos ejes estaban donde el instrumento esperaba, no que la máquina esté bien montada.',
+     check:['Definir con precisión qué sí mide','Nombrar al menos cinco cosas que no cubre','Explicar el caso del target cero en máquina caliente','Cerrar con la formulación precisa, sin descalificar el instrumento']},
+    {q:'Encuentras siete lainas bajo una pata. ¿Cuál es el problema real y qué exiges?',
+     a:'Cada interfaz entre lainas es un contacto imperfecto, así que una pila alta se comporta como un <b>resorte</b>: se comprime al torquear, atrapa aire, suciedad y humedad entre capas, y cede lentamente con la carga cíclica. El resultado es una alineación que se degrada sola en semanas sin que nadie toque la máquina, y vibración que vuelve aunque el informe dijera "dentro de tolerancia". La buena práctica limita el paquete a <b>tres a cinco lainas por pata</b>, con la menor cantidad de piezas posible —una de medio milímetro antes que cinco de una décima—, en <b>acero inoxidable</b> calibrado, porque el acero al carbono se corroe entre pata y base. La más gruesa abajo, las finas arriba, cubriendo toda la huella, con las superficies limpias hasta metal. Y si hiciera falta más de unos pocos milímetros, ya no es un problema de lainas: se mecaniza la base o se instala una placa de asiento.',
+     check:['Explicar el efecto resorte y sus tres consecuencias','Dar el límite de tres a cinco','Justificar el acero inoxidable','Nombrar el umbral en que deja de ser un problema de lainas']}
+  ]
+},
+
+m19:{
+  prereq:'Módulo 05 (Lectura Avanzada de P&IDs) para la simbología, y Módulo 16 para la parte de completions.',
+  objectives:[
+    'Leer el cajetín, las revisiones y las nubes antes de mirar el dibujo.',
+    'Decodificar una numeración de línea e identificar un spec break y sus consecuencias mecánicas.',
+    'Trazar un sistema de extremo a extremo y producir su lista de tags.',
+    'Evaluar si un límite de subsistema es físicamente aislable.',
+    'Recorrer la cadena completa desde el P&ID marcado hasta el certificado de Mechanical Completion.',
+    'Hacer un walkdown con red-lining y revisar un paquete ajeno en veinte minutos.'
+  ],
+  quick:'El P&ID es un <b>documento contractual</b> que dice qué hay y cómo está conectado, pero <b>no está a escala ni muestra la ruta real</b>. Un supervisor mecánico lo lee buscando puntos altos y venteos, puntos bajos y drenajes, filtros temporales, spec breaks, soportes de resorte y límites de prueba. El plano marcado por subsistemas define la <b>frontera</b>, la frontera define la <b>lista de tags</b>, los tags definen los <b>ITRs</b>, y los ITRs cerrados sin punch A producen el certificado de <b>Mechanical Completion</b>. Un límite que no es físicamente aislable rompe toda esa cadena.',
+  analogy:'Un P&ID es como el <b>plano del metro de una ciudad</b>. Te dice con total precisión qué estaciones existen, en qué línea están y dónde puedes transbordar — y eso es exactamente lo que necesitas para planificar un viaje. Lo que no te dice es cuántos metros hay entre dos estaciones, por qué calles pasa el túnel ni a qué profundidad. Pedirle eso al plano del metro es el error: para eso están el isométrico y el plot plan. Y un <b>límite de subsistema</b> es como decir "mi responsabilidad llega hasta esta estación": solo sirve si la estación existe de verdad y puedes bajarte en ella. Si el límite cae en mitad del túnel, nadie puede entregar nada.',
+  feynman:[
+    {q:'Explica la cadena completa desde un P&ID marcado hasta el certificado de Mechanical Completion.',
+     a:'El <b>P&ID marcado</b> define el límite del subsistema. Trazando dentro de ese límite se obtiene la <b>lista de tags</b>. Cada tag, según su tipo y disciplina, genera sus <b>ITRs</b>: alineación y torque de bridas en mecánica, pruebas de presión, limpieza y flushing, continuidad y megado en eléctrica, loop checks en instrumentación. Lo que no cumple genera <b>punch items</b>, categoría A si bloquea, B si debe cerrarse pero no bloquea, C si es cosmético. Con los ITRs cerrados y sin categoría A abierta se emite el certificado de <b>Mechanical Completion</b>, y el paquete se entrega formalmente a comisionamiento, que lo acepta o lo devuelve con observaciones. Lo importante es que es una <b>cadena</b>: un eslabón débil en cualquier punto —una frontera no aislable, un tag que nunca entró a la lista— aparece justo al final, que es cuando sale más caro.',
+     check:['Los seis pasos en orden','Nombrar ITRs concretos por disciplina','Las tres categorías de punch y cuál bloquea','Cerrar con el argumento de la cadena']},
+    {q:'¿Qué hace que un límite de subsistema sea un buen límite, y qué pasa cuando está mal definido?',
+     a:'Tiene que caer en un punto <b>físicamente aislable</b>: una válvula de bloqueo, una brida ciega, un punto real de desconexión. Si cae en mitad de un tramo soldado, el subsistema no se puede probar, lavar ni energizar sin afectar al vecino, así que en la práctica no se puede entregar por separado, que era justamente el objetivo de sistematizar. Los límites mal definidos producen dos problemas característicos: <b>huecos</b>, donde un equipo no pertenece a ningún subsistema y aparece sin ITRs tres días antes del arranque; y <b>solapes</b>, donde dos contratistas creen que un tramo es del otro y nadie lo prueba. Los dos se detectan recorriendo la frontera con el plano marcado en la mano, y por eso el walkdown de límites es de las horas mejor invertidas de un proyecto.',
+     check:['Definir "físicamente aislable" con ejemplos','Explicar por qué un límite soldado rompe la entrega','Nombrar huecos y solapes con su síntoma','Dar el mecanismo de detección']},
+    {q:'¿Qué busca específicamente en un P&ID un supervisor mecánico, que un ingeniero de proceso quizás no?',
+     a:'Lo leo pensando en <b>cómo se construye y cómo se prueba</b>. Puntos altos, porque cada uno necesita venteo accesible o la hidrostática nunca va a sostener presión —el aire atrapado es la causa número uno de caída de presión sin fuga visible—. Puntos bajos y drenajes, para poder vaciar y secar. <b>Filtros temporales de arranque</b>, que necesito llevar por tag con un criterio definido de retiro, porque uno olvidado o colapsado destruye una bomba. Bridas de desmontaje y carretes removibles, que me dicen cómo se abre el sistema. Placas de orificio, que tienen sentido de instalación y exigen tramos rectos. <b>Soportes de resorte y juntas de expansión</b>, cuyos pasadores de transporte deben salir antes del calentamiento. Dispositivos de alivio, para saber cuáles se retiran en una prueba y sobre todo poder probar que volvieron. Y las conexiones de servicios auxiliares, que casi siempre pertenecen a otro sistema con otra fecha de entrega: esa es una trampa de cronograma clásica.',
+     check:['Venteos y drenajes con su consecuencia en la prueba','Filtros temporales y su registro de retiro','Pasadores de soportes de resorte','Alivios retirados y su reinstalación','Servicios auxiliares como dependencia de otro sistema']},
+    {q:'Te entregan un paquete de otro contratista y tienes veinte minutos. ¿Qué miras y en qué orden?',
+     a:'En este orden, porque es el que da más hallazgos por minuto. Primero la <b>revisión de los planos</b>: si el paquete se armó contra una revisión superada, todo lo demás queda en duda. Después la <b>frontera del subsistema</b>, confirmando que es aislable y que existe en terreno. Después el <b>cuadre entre lista de tags e ITRs</b>: cuento, y los faltantes aparecen solos. Después <b>firmas y fechas</b>, porque un ITR sin verificador independiente es una autodeclaración y fechas todas idénticas significan que se firmó en escritorio. Después <b>calibraciones vigentes</b> del equipo de prueba en la fecha del ensayo. Después la <b>punch list</b>: categoría A abierta, y si hay ítems de seguridad disfrazados de categoría B. Y por último las tres trampas mecánicas: filtros temporales sin registro de retiro, pasadores de resorte sin confirmar y alivios retirados sin constancia de reinstalación. Si rechazo, lo hago por escrito con el ítem, la referencia y la acción de cierre.',
+     check:['Revisión del plano como primer filtro','Cuadre tag-ITR por conteo','Firmas, fechas y calibraciones','Las tres trampas mecánicas','Rechazo con ruta de cierre']}
+  ]
+},
+
+m20:{
+  prereq:'Módulos 18 y 19 son el contenido técnico que este módulo te enseña a presentar. El Módulo 17 es su equivalente para el perfil de Commissioning Engineer.',
+  objectives:[
+    'Distinguir el rol de Supervisor Mecánico del de capataz, field engineer y commissioning engineer.',
+    'Describir un turno completo, desde el look-ahead hasta el parte diario.',
+    'Sostener los innegociables de seguridad y documentación bajo presión.',
+    'Verificar un permiso de trabajo desde el lado de quien responde por el frente.',
+    'Reportar avance y bloqueos de forma que produzcan decisiones.',
+    'Construir una narrativa de entrevista honesta sobre tu experiencia real.'
+  ],
+  quick:'Un Supervisor Mecánico dirige la cuadrilla y, sobre todo, <b>acepta o rechaza</b> el trabajo antes de que llegue a comisionamiento. Un EPC evalúa para este puesto, en este orden: <b>criterio de seguridad, capacidad de dirigir gente, disciplina documental</b>, profundidad técnica, comportamiento bajo presión e idioma. Que lo técnico vaya en cuarto lugar no es casual: un error técnico se corrige, un error de criterio de seguridad mata a alguien. Y tu credibilidad —no reportar nunca avance que no puedas sostener con evidencia— es la herramienta principal del puesto, y se gasta una sola vez.',
+  analogy:'El puesto se parece al de <b>un jefe de pista en un aeropuerto</b>. No pilotas el avión ni reparas el motor, pero nada se mueve sin tu visto bueno, y tu trabajo real es verificar que cada cosa esté donde debe antes de autorizar. Si firmas que el avión está listo porque vas atrasado, el problema no desaparece: se traslada a un lugar donde cuesta muchísimo más. Y si alguna vez alguien de tu equipo levanta la mano para detener algo y tú lo dejas mal parado delante de los demás, acabas de desactivar el único sistema de alerta que de verdad funciona — y nadie volverá a levantar la mano, tampoco el día que haga falta.',
+  feynman:[
+    {q:'¿En qué se diferencia tu rol del de un Commissioning Engineer, y por qué importa esa frontera?',
+     a:'Construcción y montaje <b>entregan</b>; comisionamiento <b>recibe y prueba</b>. Mi pregunta central como supervisor es "¿este trabajo está seguro, bien hecho y conforme a plano, lo acepto o lo rechazo?". La del commissioning engineer es "¿este sistema funciona como fue diseñado y puedo certificarlo para arranque?". La frontera importa porque mi criterio de aceptación es el filtro que determina cuánto <b>retrabajo</b> aparece después: un defecto detectado antes de cerrar un sistema cuesta horas, el mismo defecto detectado en comisionamiento cuesta días y a veces obliga a abrir cañería ya probada. Un supervisor que firma por presión de cronograma no resuelve el problema, lo traslada a la fase donde es diez veces más caro — y además con su firma encima.',
+     check:['Entregar frente a recibir','La pregunta central de cada rol','El argumento de costo del retrabajo','Entender que firmar traslada, no resuelve']},
+    {q:'Son las once de la noche, el cliente presiona para firmar y falta un ítem de documentación. Construye tu respuesta completa.',
+     a:'No firmo, y la razón que doy no es "es el procedimiento" sino <b>qué está realmente en riesgo</b>. Si lo que falta es la medición de soft foot de una alineación, lo que estaría firmando es que algo se verificó cuando no se verificó, y esa afirmación es la que van a usar las diez personas que vienen después. Pero no me quedo en el no: llego a esa conversación <b>con información</b> —qué falta exactamente, por qué importa, qué se necesita para obtenerlo y cuánto toma—. Muchas veces la respuesta honesta es que son veinte minutos con el equipo todavía accesible, y eso convierte una discusión en una tarea. Si de verdad no se puede obtener esta noche, el ítem va a la punch list con su categoría y su responsable, y dejamos explícito qué se verificó y qué no. Lo que no hago es que el registro diga algo que no es cierto, porque todo el sistema de certificados solo funciona si las firmas significan algo.',
+     check:['Negarse explicando el riesgo real, no el procedimiento','Llegar con información y tiempo estimado','Ofrecer la salida: punch item con categoría y responsable','Cerrar con el argumento de por qué las firmas tienen que significar algo']},
+    {q:'Un trabajador se niega a una tarea por considerarla insegura y tú crees que es segura. ¿Qué haces?',
+     a:'<b>Primero detengo la tarea y después discutimos</b>, en ese orden y sin excepciones. La razón es que la autoridad de detener el trabajo solo existe si es real: una cuadrilla aprende en un solo incidente si parar tiene costo personal, y a partir de ahí nadie vuelve a parar nada — y lo próximo que se deje pasar va a ser algo genuinamente peligroso. Así que le agradezco que lo levante, voy a mirar la condición <b>con él</b> y escucho qué está viendo, porque muy a menudo quien tiene las manos en el trabajo ve algo que yo no veo. Si después de mirarlo la condición está realmente controlada, le explico por qué, en concreto, hasta que esté de acuerdo — no hasta que se calle. Si sigue incómodo, escalo a HSE en vez de pasar por encima. Y si tenía razón, lo digo <b>públicamente</b>, porque eso es lo que hace que el siguiente también hable.',
+     check:['Detener primero, discutir después','Explicar por qué la autoridad de parar se destruye de una sola vez','Ir a mirar con él y escuchar','No pasar por encima: escalar','Reconocimiento público si tenía razón']},
+    {q:'Te dicen: "has supervisado equipos, pero no en una obra EPC". Construye tu respuesta.',
+     a:'Lo reconozco de frente y sin disculparme, porque rodearlo proyecta exactamente lo contrario de lo que quiero proyectar y además el entrevistador ya lo sabe. Después nombro <b>activos concretos, no adjetivos</b>. Lo que transfiere es la parte más difícil de enseñar: dirigir turnos, asignar trabajo a cuadrillas, sostener un estándar, manejar conflicto, reportar con números que tienen que aguantar una verificación, y coordinar con terceros que tienen sus propias prioridades. Eso lo he hecho a diario y con consecuencias reales. Lo que no transfiere solo es la profundidad técnica del puesto, así que la he trabajado de forma deliberada y específica: alineación de precisión hasta poder validar un juego de lecturas y calcular la corrección pata por pata con el cold target incluido; lectura de P&ID hasta poder trazar un sistema, saber dónde tiene que caer una frontera de subsistema y qué debe contener un turnover package; más los fundamentos de pruebas de presión, permisos de trabajo y completions. Y cierro con los innegociables y con <b>humildad activa</b>: no firmo lo que no verifiqué, no dejo trabajar con un permiso vencido, voy a aprender de gente con mucho más terreno que yo, y pregunto antes de suponer — que en trabajo mecánico es además el hábito seguro.',
+     check:['Reconocerlo sin rodeos ni disculpas','Separar lo que transfiere de lo que no','Activos concretos de supervisión, no adjetivos','Demostrar la profundidad técnica con ejemplos específicos','Cerrar con innegociables y humildad activa']},
+    {q:'¿Cómo escribes un bloqueo en el parte diario para que efectivamente se resuelva?',
+     a:'Un bloqueo escrito como "esperando ingeniería" no consigue absolutamente nada: no tiene responsable, ni impacto, ni acción solicitada, así que nadie puede hacer nada con él. El mismo bloqueo escrito como <b>"falta la revisión C del isométrico 1204 para soldar las uniones 14 a 18, solicitada el martes a Juan Pérez, mantiene detenidos a cuatro soldadores desde el jueves y empuja la entrega del subsistema tres días"</b> sí consigue una decisión, porque nombra el documento, la persona, la fecha, cuánta gente está parada y el impacto en días sobre la ruta crítica. Y el principio que sostiene todo el reporte: <b>nunca informo avance que no pueda sostener con evidencia</b>. Si reporto ochenta por ciento y una verificación conjunta encuentra sesenta, todo lo que diga después queda en duda, incluidas mis advertencias de seguridad.',
+     check:['Contrastar el bloqueo genérico con el específico','Nombrar los cinco elementos: documento, responsable, fecha, gente detenida, impacto','Cerrar con el principio de credibilidad del reporte']}
   ]
 }
 
@@ -4566,7 +5227,10 @@ function renderMainInner(){
    ===================================================================== */
 function speak(text){
   if(!('speechSynthesis' in window)){ showToast('Tu navegador no soporta síntesis de voz.'); return; }
-  window.speechSynthesis.cancel();
+  /* Invalida también la Escucha Diaria si estuviera sonando: un cancel()
+     suelto dejaba su cola encadenando frases por detrás. */
+  if(typeof cancelTtsRun === 'function') cancelTtsRun();
+  else window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(String(text).replace(/<[^>]*>/g,''));
   /* Misma selección de voz que la Escucha Diaria: sin esto el botón de
      pronunciación usaba la primera voz inglesa de la lista, normalmente
@@ -6145,24 +6809,24 @@ function chunkForSpeech(text, maxLen){
   return out.filter(function(s){ return s && /[a-zA-ZÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(s); });
 }
 
-/* --- 4. Keep-alive ---------------------------------------------------- */
+/* --- 4. Una sola reproducción viva a la vez --------------------------- */
 
-/* Chrome de escritorio suspende la síntesis a los ~15 s y la pista se
-   corta sola. El pause/resume periódico la mantiene viva. En Android el
-   mismo truco reinicia el utterance, así que ahí no se aplica. */
-const TTS_IS_ANDROID = /Android/i.test(navigator.userAgent || '');
-let ttsKeepAliveTimer = null;
+/* speechSynthesis.cancel() NO es instantáneo: las frases que ya estaban en
+   cola disparan onend/onerror al cancelarse. Como cada onend encadena la
+   frase siguiente, una reproducción cancelada seguía avanzando por su
+   cuenta mientras la nueva ya había empezado — dos secuencias hablando a
+   la vez, saltando de un punto del texto a otro.
 
-function startTtsKeepAlive(){
-  stopTtsKeepAlive();
-  if(TTS_IS_ANDROID) return;
-  ttsKeepAliveTimer = setInterval(function(){
-    const s = window.speechSynthesis;
-    if(s && s.speaking && !s.paused){ s.pause(); s.resume(); }
-  }, 9000);
-}
-function stopTtsKeepAlive(){
-  if(ttsKeepAliveTimer){ clearInterval(ttsKeepAliveTimer); ttsKeepAliveTimer = null; }
+   Cada reproducción recibe un número. Si al avanzar ese número ya no es el
+   vigente, la cadena simplemente se abandona. */
+let ttsRunId = 0;
+
+/* Invalida cualquier reproducción en curso. Se llama antes de empezar otra
+   y al pausar o detener. */
+function cancelTtsRun(){
+  ttsRunId++;
+  if(ttsGapTimer){ clearTimeout(ttsGapTimer); ttsGapTimer = null; }
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
 /* ---- Mezcla de idioma dentro de una misma pista (términos EN embebidos en teoría ES) ----
@@ -6271,8 +6935,10 @@ let ttsGapTimer = null;
 
 function speakAudioTrack(track, onEnd){
   if(!('speechSynthesis' in window)){ showToast('Tu navegador no soporta síntesis de voz.'); return; }
-  window.speechSynthesis.cancel();
-  if(ttsGapTimer){ clearTimeout(ttsGapTimer); ttsGapTimer = null; }
+
+  /* Mata cualquier reproducción anterior y toma el número de ésta. */
+  cancelTtsRun();
+  const runId = ttsRunId;
 
   const plan = buildSpeechPlan(track);
   const queue = plan.queue;
@@ -6283,11 +6949,11 @@ function speakAudioTrack(track, onEnd){
   const rate = audioProgress.rate || AUDIO_DEFAULT_RATE;
   let i = 0;
 
-  startTtsKeepAlive();
-
   function speakNext(){
-    if(!audioState.playing){ stopTtsKeepAlive(); return; }
-    if(i >= queue.length){ stopTtsKeepAlive(); if(onEnd) onEnd(); return; }
+    /* Esta reproducción ya fue reemplazada por otra: se abandona en silencio. */
+    if(runId !== ttsRunId) return;
+    if(!audioState.playing) return;
+    if(i >= queue.length){ if(onEnd) onEnd(); return; }
 
     const seg = queue[i++];
     const utter = new SpeechSynthesisUtterance(seg.text);
@@ -6299,12 +6965,17 @@ function speakAudioTrack(track, onEnd){
     utter.volume = 1;
     /* Lo que sincroniza el texto con la voz: al empezar a sonar el tramo,
        se resalta la frase a la que pertenece. */
-    utter.onstart = function(){ highlightAudioSentence(seg.sentence); };
+    utter.onstart = function(){
+      if(runId !== ttsRunId) return;
+      highlightAudioSentence(seg.sentence);
+    };
 
     let fired = false;
     const advance = function(){
       if(fired) return;
       fired = true;
+      /* El onend de una reproducción cancelada no debe encadenar nada. */
+      if(runId !== ttsRunId) return;
       if(seg.gap > 0){ ttsGapTimer = setTimeout(speakNext, seg.gap); }
       else speakNext();
     };
@@ -6318,7 +6989,10 @@ function speakAudioTrack(track, onEnd){
 /* Vista previa de una voz, para el selector del reproductor. */
 function previewVoice(){
   if(!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+  /* Si hay una pista sonando, se detiene de verdad: sin invalidar la cola
+     la prueba de voz se superponía a la reproducción. */
+  if(audioState.playing){ pauseAudioPlayback(); }
+  else cancelTtsRun();
   const u = new SpeechSynthesisUtterance(
     'Antes de energizar, verifica que el certificado de terminación mecánica esté firmado.'
   );
@@ -6373,16 +7047,12 @@ function toggleAudioPlayPause(){
 }
 function pauseAudioPlayback(){
   audioState.playing = false;
-  stopTtsKeepAlive();
-  if(ttsGapTimer){ clearTimeout(ttsGapTimer); ttsGapTimer = null; }
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  cancelTtsRun();
   renderAudioPlayerPanel();
 }
 function stopAudioIfActive(){
   audioState.playing = false;
-  stopTtsKeepAlive();
-  if(ttsGapTimer){ clearTimeout(ttsGapTimer); ttsGapTimer = null; }
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  cancelTtsRun();
 }
 function goToAudioTrack(i){
   const day = getCurrentAudioDay();
@@ -6402,11 +7072,19 @@ function selectAudioDay(i){
   renderMain();
 }
 
+/* Mientras se arrastra el control solo se actualiza el número en pantalla.
+   Antes esto reiniciaba la reproducción en CADA paso del arrastre, lo que
+   lanzaba decenas de reproducciones solapadas de una sola pasada. */
+function setAudioRateLabel(v){
+  const el = document.getElementById('audioRateVal');
+  if(el) el.textContent = parseFloat(v).toFixed(2)+'x';
+}
+
+/* Se aplica una sola vez, al soltar el control. */
 function setAudioRate(v){
   audioProgress.rate = parseFloat(v);
   saveAudioProgress();
-  const el = document.getElementById('audioRateVal');
-  if(el) el.textContent = audioProgress.rate.toFixed(2)+'x';
+  setAudioRateLabel(audioProgress.rate);
   if(audioState.playing){ playAudioFromCurrent(); }
 }
 
@@ -6483,7 +7161,7 @@ function renderAudioPlayerPanelHtml(){
 
       <div class="audio-rate-row">
         <span>Velocidad:</span>
-        <input type="range" min="0.6" max="1.4" step="0.05" value="${audioProgress.rate||AUDIO_DEFAULT_RATE}" oninput="setAudioRate(this.value)">
+        <input type="range" min="0.6" max="1.4" step="0.05" value="${audioProgress.rate||AUDIO_DEFAULT_RATE}" oninput="setAudioRateLabel(this.value)" onchange="setAudioRate(this.value)">
         <span id="audioRateVal">${(audioProgress.rate||AUDIO_DEFAULT_RATE).toFixed(2)}x</span>
       </div>
 
@@ -7572,6 +8250,70 @@ const CASES = [
       ]
     }
   ]
+},
+{
+  id:'c7',
+  tag:'Supervisor Mecánico · Alineamiento',
+  title:'El informe de alineación que llega en verde a las 23:40',
+  desc:'Eres el Supervisor Mecánico. Un contratista te pide firmar el ITR de alineación de una bomba de aceite térmico a 210 °C. El láser dice WITHIN TOLERANCE. Tienes que decidir con números, no con intuición.',
+  steps:[
+    {
+      time:'21:10 — Mesa de obra, tren P-3402 B',
+      scene:'Bomba de aceite térmico de 2.950 RPM, temperatura de operación 210 °C, motor como máquina móvil. El técnico te entrega <b>dos juegos de lecturas de rim</b> tomados con media hora de diferencia, y te dice que use el segundo porque "lo tomó con más calma".<br><br><b>Juego 1:</b> 12:00 = 0,00 · 3:00 = −0,22 · 6:00 = −0,52 · 9:00 = −0,30<br><b>Juego 2:</b> 12:00 = 0,00 · 3:00 = −0,15 · 6:00 = −0,44 · 9:00 = −0,21',
+      options:[
+        {t:'Aplicar la regla de la suma, descartar el juego 2 por inválido y trabajar con el juego 1.', g:'good',
+         f:'<b>Exacto.</b> En un barrido de 360° se cumple siempre que <b>lectura(12) + lectura(6) = lectura(3) + lectura(9)</b>. Es una consecuencia geométrica obligatoria, no una recomendación. Juego 1: verticales −0,52, horizontales −0,52 — cierra perfecto. Juego 2: verticales −0,44, horizontales −0,36 — se desvía <b>0,08 mm</b>, muy por encima del margen de lectura aceptable de dos o tres centésimas. El juego 2 es <b>físicamente imposible</b>, y "con más calma" no corrige geometría. Las causas típicas son soporte o barra flojos, sag variable, juego axial del eje durante el giro, o la punta pasando por un chavetero.'},
+        {t:'Usar el juego 2 porque es el más reciente y el técnico fue más cuidadoso.', g:'bad',
+         f:'<b>Error de base.</b> Calculaste sobre un dato imposible, y toda la corrección que salga de ahí será incorrecta aunque las cuentas estén bien hechas. La antigüedad de la lectura no la valida; la geometría sí. Este es exactamente el filtro que distingue a un supervisor de un ejecutor: <b>dudar del dato antes de calcular con él</b>.'},
+        {t:'Promediar ambos juegos para reducir el error de medición.', g:'bad',
+         f:'<b>No.</b> Promediar un dato válido con uno inválido produce un tercer dato inválido, con el agravante de que ahora parece razonable y nadie lo va a cuestionar. Un juego que no cumple la regla no aporta información: se descarta entero.'},
+        {t:'Mandar a repetir ambas mediciones desde cero para estar seguro.', g:'mid',
+         f:'<b>Prudente, pero gastas un recurso que no hace falta gastar.</b> El juego 1 es matemáticamente consistente y no hay razón para descartarlo. En terreno, a las nueve de la noche, repetir todo cuando ya tienes un dato válido te cuesta capital con la cuadrilla y tiempo que vas a necesitar después. Descarta el inválido, trabaja con el válido, y deja anotado por qué.'}
+      ]
+    },
+    {
+      time:'21:45 — Cálculo sobre la libreta',
+      scene:'Trabajas con el juego válido: rim a las 6:00 = <b>−0,52 mm</b>. La lectura de <b>cara</b> a las 6:00 fue <b>+0,20 mm</b> sobre un diámetro de barrido de <b>250 mm</b>. Las patas delanteras del motor están a <b>200 mm</b> del plano del acoplamiento y las traseras a <b>650 mm</b>. El contratista te entrega su cálculo: <i>"retirar 0,52 mm de laina en las cuatro patas"</i>.',
+      options:[
+        {t:'Rechazarlo: hay dos errores. El offset es la mitad de la lectura, y las patas delanteras y traseras no pueden llevar la misma corrección.', g:'good',
+         f:'<b>Correcto, y los dos errores son los clásicos.</b> Primero, el dial recorre el <b>diámetro</b>, así que marca el doble del desplazamiento del centro: el offset real es 0,52 / 2 = <b>0,26 mm con el motor alto</b>, no 0,52. Segundo, una corrección idéntica en las cuatro patas corrige solo el offset y <b>deja el ángulo intacto</b>. La pendiente es 0,20 / 250 = 0,0008, o sea <b>0,08 mm por cada 100 mm</b> — que además ya supera el límite típico de 0,05 del datasheet de un acoplamiento. Aplicando <i>offset + pendiente × distancia</i>: patas delanteras 0,26 + (0,0008 × 200) = <b>0,42 mm altas</b>; patas traseras 0,26 + (0,0008 × 650) = <b>0,78 mm altas</b>. Esa diferencia entre adelante y atrás <b>es</b> el ángulo.'},
+        {t:'Aceptarlo: 0,52 mm es lo que marca el dial y es lo que hay que corregir.', g:'bad',
+         f:'<b>Es el error de cálculo más frecuente del oficio.</b> Olvidar dividir entre dos produce una corrección del doble de lo necesario, y la máquina termina desalineada exactamente igual pero hacia el otro lado. Y al aplicar el mismo valor en las cuatro patas, el ángulo —que aquí ya está fuera de tolerancia— queda sin tocar.'},
+        {t:'Pedir que repitan la alineación con láser para no tener que hacer cálculos a mano.', g:'mid',
+         f:'<b>Evitas el problema en vez de resolverlo.</b> El láser habría hecho la cuenta, es cierto. Pero un Supervisor Mecánico tiene que poder <b>recalcular a mano lo que un informe afirma</b>, porque esa es la única forma de auditar un trabajo ajeno. Si dependes del instrumento del contratista para verificar al contratista, no estás verificando nada. Además pierdes el turno.'},
+        {t:'Aceptar el valor pero exigir que apliquen 0,26 mm, la mitad, en las cuatro patas.', g:'mid',
+         f:'<b>Corregiste la mitad del problema.</b> El offset ahora está bien calculado. Pero sigues aplicando el mismo valor en las cuatro patas, con lo que el <b>ángulo</b> queda sin corregir — y con 0,08 mm por cada 100 mm está fuera del límite habitual del datasheet. Las patas delanteras y traseras siempre llevan correcciones distintas cuando existe componente angular.'}
+      ]
+    },
+    {
+      time:'22:30 — El dato que cambia todo',
+      scene:'Revisando el informe notas que el <b>cold target está en cero</b>. Buscas los datos: la bomba opera a <b>210 °C</b> con una altura de base a línea de centro de <b>380 mm</b>; la carcasa del motor llega a <b>55 °C</b> con una altura de <b>330 mm</b>. La alineación se hizo a <b>20 °C</b>. Acero al carbono, α = 11,7 × 10⁻⁶ /°C.',
+      options:[
+        {t:'Calcular el crecimiento diferencial y rehacer las correcciones: el objetivo en frío no es cero.', g:'good',
+         f:'<b>Esta es la respuesta que define el puesto.</b> ΔL bomba = 380 × 11,7e−6 × 190 = <b>0,84 mm</b>. ΔL motor = 330 × 11,7e−6 × 35 = <b>0,14 mm</b>. Diferencial = <b>0,71 mm, y sube más la bomba</b>, así que en frío el motor debe quedar <b>0,71 mm más alto</b>. Ahora recalcula: patas delanteras 0,42 − 0,71 = <b>−0,29</b>, es decir el motor está 0,29 mm <b>demasiado bajo</b> adelante y hay que <b>AGREGAR</b> 0,29 mm de laina; patas traseras 0,78 − 0,71 = <b>+0,07</b>, hay que retirar 0,07 mm. Fíjate en lo que acaba de pasar: la instrucción pasó de "quitar laina en todas" a <b>agregar adelante y quitar atrás</b>. Si hubieras firmado el cálculo frío, la cuadrilla habría movido la máquina en el sentido equivocado.'},
+        {t:'Aceptar el target cero: el láser dijo dentro de tolerancia y la máquina quedó alineada.', g:'bad',
+         f:'<b>Quedó alineada a la condición equivocada.</b> Un target de cero significa "ejes colineales a 20 °C". Esta bomba trabaja a 210 °C y va a crecer 0,84 mm mientras el motor crece 0,14: a temperatura de operación el tren queda con <b>0,71 mm de desalineación vertical permanente</b>, que a 2.950 RPM es más de diez veces la tolerancia. El verde del láser es real y la conclusión es falsa, porque el instrumento solo aplica el target que alguien le haya ingresado.'},
+        {t:'Dejar el motor más bajo que la bomba, porque la bomba va a crecer.', g:'bad',
+         f:'<b>Signo invertido, y duplica el error.</b> Si la bomba sube 0,71 mm más que el motor, en caliente la bomba quedará alta. Para compensar, en frío el motor tiene que estar <b>más alto</b>, de modo que al calentar la bomba lo alcance. Dejarlo más bajo suma el error en vez de cancelarlo: terminarías con más de 1,4 mm de desalineación en operación. Siempre verifica el sentido con la cabeza, no solo con la calculadora.'},
+        {t:'Pedirle al fabricante la curva de crecimiento térmico antes de decidir nada.', g:'mid',
+         f:'<b>Es la fuente preferente, y pedirla está bien — pero no te bloquees esperándola.</b> Si el OEM entrega curvas medidas, mandan sobre el cálculo. Mientras tanto, ΔL = L × α × ΔT con la altura medida desde el plano de apoyo de las patas es la estimación estándar de la industria y es perfectamente defendible. A las diez y media de la noche, con el equipo todavía accesible, calculas, documentas la fuente del target y sigues.'}
+      ]
+    },
+    {
+      time:'23:40 — Te piden la firma',
+      scene:'El contratista quiere cerrar el ITR hoy. Lo que tienes delante: informe láser en <b>WITHIN TOLERANCE</b> verde · bajo la pata trasera izquierda hay <b>7 lainas</b> apiladas, una de ellas sobresale doblada · <b>no hay registro de soft foot</b> · <b>no hay TIR</b> de ninguno de los dos ejes · solo lecturas <b>as-left</b>, sin as-found · el cold target no aparece mencionado.',
+      options:[
+        {t:'No firmar, y entregar por escrito la lista de ítems faltantes con lo que toma cerrar cada uno.', g:'good',
+         f:'<b>Correcto, y la segunda mitad es la que importa.</b> Lo que falta es grave y acumulativo: sin <b>soft foot</b> medido, el número de alineación no significa nada porque la carcasa se deforma al torquear; sin <b>as-found</b> no hay forma de saber si se hizo algún trabajo; sin <b>TIR</b> no sabes si estuvieron persiguiendo un eje doblado; sin <b>cold target</b> la máquina quedó alineada a la condición equivocada; y las <b>7 lainas</b> con una doblada apuntan a que se tapó un soft foot en vez de corregirlo. Pero rechazar sin ruta de cierre es ser un obstáculo: nombra cada ítem, su referencia documental y el tiempo real que toma con la máquina todavía accesible. Un contratista casi nunca discute un rechazo que le dice exactamente cómo pasar.'},
+        {t:'Firmar con observaciones, porque el resultado del láser está dentro de tolerancia.', g:'bad',
+         f:'<b>No.</b> "Firmar con observaciones" sobre ítems que invalidan la medición misma no es un matiz: es firmar. Tu firma afirma que la condición fue verificada, y eso es lo que van a usar las diez personas que vienen después. Además el verde es engañoso: con target cero en una bomba de 210 °C, el láser certifica la condición equivocada con total precisión.'},
+        {t:'Rechazar diciendo que el trabajo está mal hecho y que lo repitan completo.', g:'mid',
+         f:'<b>El fondo es correcto, la forma te cuesta caro.</b> Un rechazo genérico sin ítems concretos ni ruta de cierre se lee como arbitrariedad, genera una escalada innecesaria y gasta la credibilidad que vas a necesitar el día que el hallazgo sea de seguridad. Y "repetir completo" probablemente no sea necesario: parte de lo que falta son mediciones de veinte minutos con el equipo accesible. Nombra los ítems.'},
+        {t:'Aceptar las 7 lainas: el espesor total es correcto y es lo que importa.', g:'bad',
+         f:'<b>El espesor no es lo único que importa.</b> Cada interfaz entre lainas es un contacto imperfecto, y una pila alta se comporta como un <b>resorte</b>: se comprime al torquear, atrapa aire, suciedad y humedad, y cede con la carga cíclica. La alineación se degrada sola en semanas y la vibración vuelve aunque el informe dijera "dentro de tolerancia". La buena práctica limita el paquete a <b>tres a cinco lainas por pata</b>, en acero inoxidable calibrado. Y una laina que sobresale doblada es señal de instalación forzada.'}
+      ]
+    }
+  ]
 }
 ];
 
@@ -7741,6 +8483,29 @@ function renderCalcView(){
     </div>
     <div class="calc-grid">
 
+      <!-- ALINEACIÓN: CORRECCIÓN PATA POR PATA -->
+      <div class="calc-card">
+        <h4>Alineación: corrección pata por pata</h4>
+        <div class="calc-sub">La cuenta del Supervisor Mecánico. Valida las lecturas con la regla <b>12+6 = 3+9</b>, calcula offset y angularidad, aplica el <b>cold target</b> y te dice cuánta laina agregar o retirar en cada pata. Máquina móvil = el motor.</div>
+        <div class="calc-field"><label>Rim 12:00 (mm)</label><input id="alR12" type="number" step="0.01" value="0.00" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Rim 3:00 (mm)</label><input id="alR3" type="number" step="0.01" value="-0.22" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Rim 6:00 (mm) — negativo = motor alto</label><input id="alR6" type="number" step="0.01" value="-0.52" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Rim 9:00 (mm)</label><input id="alR9" type="number" step="0.01" value="-0.30" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Cara 6:00 (mm) — positivo = más separación abajo</label><input id="alF6" type="number" step="0.01" value="0.20" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Diámetro de barrido de la cara (mm)</label><input id="alSwing" type="number" step="1" value="250" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Acoplamiento → patas delanteras (mm)</label><input id="alD1" type="number" step="1" value="200" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Acoplamiento → patas traseras (mm)</label><input id="alD2" type="number" step="1" value="650" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Velocidad de giro (RPM)</label><input id="alRpm" type="number" step="10" value="2950" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Altura base → eje de la BOMBA (mm)</label><input id="alLp" type="number" step="1" value="380" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Temp. de operación de la bomba (°C)</label><input id="alTp" type="number" step="1" value="210" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Altura base → eje del MOTOR (mm)</label><input id="alLm" type="number" step="1" value="330" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Temp. de la carcasa del motor (°C)</label><input id="alTm" type="number" step="1" value="55" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Temp. ambiente al alinear (°C)</label><input id="alTa" type="number" step="1" value="20" oninput="calcAlign()"></div>
+        <div class="calc-field"><label>Coef. de dilatación α (×10⁻⁶ /°C)</label><input id="alAlpha" type="number" step="0.1" value="11.7" oninput="calcAlign()"></div>
+        <div class="calc-out" id="alOut">—</div>
+        <div class="calc-verdict" id="alVerdict"></div>
+      </div>
+
       <!-- NPSH DISPONIBLE -->
       <div class="calc-card">
         <h4>NPSH disponible (NPSHa)</h4>
@@ -7842,7 +8607,88 @@ function renderCalcView(){
 }
 
 function afterRenderCalc(){
-  calcNPSH(); calcHydro(); calcVib(); calcAffinity(); calcPower(); calcConvert();
+  calcAlign(); calcNPSH(); calcHydro(); calcVib(); calcAffinity(); calcPower(); calcConvert();
+}
+
+/* Corrección de alineación pata por pata, con validación de lecturas y cold target. */
+function calcAlign(){
+  const r12 = num('alR12',0), r3 = num('alR3',-0.22), r6 = num('alR6',-0.52), r9 = num('alR9',-0.30);
+  const f6 = num('alF6',0.20), swing = num('alSwing',250);
+  const d1 = num('alD1',200), d2 = num('alD2',650), rpm = num('alRpm',2950);
+  const Lp = num('alLp',380), Tp = num('alTp',210);
+  const Lm = num('alLm',330), Tm = num('alTm',55), Ta = num('alTa',20);
+  const alpha = num('alAlpha',11.7) * 1e-6;
+
+  const out = document.getElementById('alOut');
+  const v   = document.getElementById('alVerdict');
+  if(!out || !v) return;
+
+  /* 1. Regla de validación: la suma vertical debe igualar la horizontal. */
+  const sumV = r12 + r6, sumH = r3 + r9;
+  const desvio = Math.abs(sumV - sumH);
+  if(desvio > 0.03){
+    out.innerHTML = 'Verticales (12+6) = ' + sumV.toFixed(2) + ' mm<br>' +
+                    'Horizontales (3+9) = ' + sumH.toFixed(2) + ' mm<br>' +
+                    'Desviación = <b>' + desvio.toFixed(2) + ' mm</b>';
+    v.className = 'calc-verdict bad';
+    v.innerHTML = '<b>Lecturas inválidas: no se calcula nada con ellas.</b> En un barrido de 360° se cumple siempre que 12 + 6 = 3 + 9. Una desviación de ' + desvio.toFixed(2) + ' mm supera el margen de lectura aceptable (unas 2 a 3 centésimas), así que este juego es físicamente imposible. Causas habituales: soporte o barra del indicador flojos, sag que varía con la posición angular, juego axial del eje durante el giro, o la punta del dial pasando por un chavetero o una zona dañada. Repite la medición.';
+    return;
+  }
+
+  /* 2. Offset (mitad de la lectura de rim) y pendiente angular. */
+  const offset = -r6 / 2;                 // positivo = motor ALTO
+  const slope  = swing > 0 ? f6 / swing : 0;  // positivo = extremo trasero alto
+  const angPer100 = slope * 100;
+
+  /* 3. Posición del eje del motor sobre cada par de patas (alineación en frío a cero). */
+  const frioFront = offset + slope * d1;
+  const frioBack  = offset + slope * d2;
+
+  /* 4. Cold target: crecimiento diferencial entre ambas carcasas. */
+  const dLp = Lp * alpha * (Tp - Ta);
+  const dLm = Lm * alpha * (Tm - Ta);
+  const target = dLp - dLm;               // positivo = la bomba sube más → motor más alto en frío
+
+  /* 5. Corrección final = posición actual menos el objetivo en frío. */
+  const corrFront = frioFront - target;
+  const corrBack  = frioBack  - target;
+  const accion = c => (Math.abs(c) < 0.005 ? 'sin cambio'
+                     : (c > 0 ? 'RETIRAR ' + c.toFixed(2) + ' mm' : 'AGREGAR ' + Math.abs(c).toFixed(2) + ' mm'));
+
+  /* Tolerancia de offset por velocidad (tabla del Módulo 02). */
+  let tolExc, tolAcep;
+  if(rpm <= 1000)      { tolExc = 0.08; tolAcep = 0.13; }
+  else if(rpm <= 2000) { tolExc = 0.05; tolAcep = 0.09; }
+  else if(rpm <= 4000) { tolExc = 0.03; tolAcep = 0.05; }
+  else                 { tolExc = 0.02; tolAcep = 0.03; }
+
+  out.innerHTML =
+    '<b>Lecturas válidas</b> (12+6 = 3+9 = ' + sumV.toFixed(2) + ')<br><br>' +
+    'Offset en el acoplamiento = <b>' + Math.abs(offset).toFixed(2) + ' mm</b> con el motor ' + (offset >= 0 ? 'ALTO' : 'BAJO') + '<br>' +
+    'Angularidad = <b>' + angPer100.toFixed(3) + ' mm por cada 100 mm</b><br><br>' +
+    'Crecimiento térmico — bomba ' + dLp.toFixed(2) + ' mm · motor ' + dLm.toFixed(2) + ' mm<br>' +
+    '<b>Cold target = ' + Math.abs(target).toFixed(2) + ' mm, motor más ' + (target >= 0 ? 'ALTO' : 'BAJO') + ' en frío</b><br><br>' +
+    'Sin compensar — adelante ' + frioFront.toFixed(2) + ' · atrás ' + frioBack.toFixed(2) + ' mm<br>' +
+    '<b>Patas delanteras: ' + accion(corrFront) + '</b><br>' +
+    '<b>Patas traseras: ' + accion(corrBack) + '</b>';
+
+  const offAbs = Math.abs(offset);
+  let cl, msg;
+  if(offAbs <= tolExc){ cl='ok'; msg = '<b>Offset excelente</b> para ' + rpm + ' RPM (límite de referencia ' + tolExc.toFixed(2) + ' mm). '; }
+  else if(offAbs <= tolAcep){ cl='warn'; msg = '<b>Offset aceptable pero no excelente</b> a ' + rpm + ' RPM: ' + offAbs.toFixed(2) + ' mm contra ' + tolExc.toFixed(2) + ' mm de excelencia y ' + tolAcep.toFixed(2) + ' mm de aceptación. '; }
+  else { cl='bad'; msg = '<b>Offset fuera de tolerancia</b> a ' + rpm + ' RPM: ' + offAbs.toFixed(2) + ' mm contra un máximo aceptable de ' + tolAcep.toFixed(2) + ' mm. Hay que corregir. '; }
+
+  if(Math.abs(angPer100) > 0.05){
+    msg += 'La angularidad de ' + Math.abs(angPer100).toFixed(3) + ' mm/100 mm supera el valor típico de datasheet (0,05): <b>verifica contra el datasheet real del acoplamiento</b>, que manda sobre cualquier tabla genérica. ';
+    if(cl === 'ok') cl = 'warn';
+  }
+  if(Math.abs(target) > 0.05){
+    msg += 'Y fíjate en el efecto del cold target: la corrección sin compensar habría sido ' + frioFront.toFixed(2) + ' y ' + frioBack.toFixed(2) + ' mm, muy distinta de la final. Alinear esta máquina a cero la dejaría desalineada ' + Math.abs(target).toFixed(2) + ' mm en operación.';
+  } else {
+    msg += 'El crecimiento diferencial es pequeño, así que aquí el objetivo en frío es prácticamente cero.';
+  }
+  v.className = 'calc-verdict ' + cl;
+  v.innerHTML = msg;
 }
 
 function calcNPSH(){
