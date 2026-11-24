@@ -422,6 +422,48 @@ ul.clean li{margin-bottom:5px;font-size:13.4px;color:#d5deef;}
 .dg-legend span{display:flex;align-items:center;gap:6px;}
 .dg-legend i{width:16px;height:3px;border-radius:2px;display:inline-block;}
 
+/* --- Taller de P&ID: planos interactivos con ejercicios --- */
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.lab-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;cursor:pointer;transition:border-color .15s,transform .15s;}
+.lab-card:hover{border-color:var(--purple);transform:translateY(-2px);}
+.lab-card .lab-tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--purple);font-weight:700;}
+.lab-card h4{margin:8px 0 7px 0;color:#fff;font-size:14.5px;line-height:1.4;}
+.lab-card p{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0;}
+.lab-card .lab-meta{margin-top:11px;font-size:11.5px;color:#5f7099;}
+.lab-card .lab-done{color:var(--green);font-weight:700;}
+.lab-stage{background:#0a1122;border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;}
+.lab-stage svg{width:100%;height:auto;min-width:560px;display:block;}
+.lab-el{cursor:pointer;}
+.lab-el:hover *{filter:brightness(1.5);}
+.lab-el.lab-ok  *{filter:drop-shadow(0 0 6px #3ddc84) brightness(1.3);}
+.lab-el.lab-bad *{filter:drop-shadow(0 0 6px #ff5d73) brightness(1.3);}
+.lab-hide{opacity:0;pointer-events:none;transition:opacity .45s ease;}
+.lab-hide.lab-on{opacity:1;pointer-events:auto;}
+.lab-q{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--purple);border-radius:8px;padding:15px 18px;margin-top:14px;}
+.lab-q .lab-step{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--purple);font-weight:700;margin-bottom:7px;}
+.lab-q .lab-text{font-size:14px;color:#eef2fb;line-height:1.6;}
+.lab-q .lab-hint{font-size:12px;color:var(--muted);margin-top:8px;}
+.lab-opts{display:flex;flex-direction:column;gap:8px;margin-top:13px;}
+.lab-opt{background:#0e1a30;border:1px solid var(--border);border-radius:8px;padding:12px 15px;font-size:13.2px;color:#d5deef;cursor:pointer;text-align:left;line-height:1.5;transition:border-color .15s;}
+.lab-opt:hover{border-color:var(--blue);}
+.lab-opt:disabled{cursor:default;}
+.lab-opt.pick-ok{border-color:var(--green);background:#0d2a1b;color:#c9f2da;}
+.lab-opt.pick-bad{border-color:var(--red);background:#2a1016;color:#f7c9d1;}
+.lab-fb{border-radius:8px;padding:14px 17px;margin-top:13px;font-size:13px;line-height:1.65;color:#d5deef;}
+.lab-fb.ok{background:#0d2a1b;border:1px solid var(--green);}
+.lab-fb.bad{background:#2a1016;border:1px solid var(--red);}
+.lab-progress{display:flex;gap:5px;margin:14px 0 4px 0;flex-wrap:wrap;}
+.lab-dot{width:26px;height:5px;border-radius:3px;background:#26314f;}
+.lab-dot.ok{background:var(--green);}
+.lab-dot.bad{background:var(--red);}
+.lab-dot.now{background:var(--purple);}
+.lab-score{font-size:13px;color:var(--muted);margin-top:10px;}
+.lab-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font-size:11.5px;color:var(--muted);}
+.lab-legend span{display:flex;align-items:center;gap:6px;}
+.lab-legend i{width:16px;height:3px;border-radius:2px;display:inline-block;}
+.lab-brief{background:#0e1a30;border:1px solid var(--border);border-radius:8px;padding:14px 17px;margin-bottom:14px;font-size:13px;color:#d5deef;line-height:1.65;}
+.lab-brief b{color:var(--amber);}
+
 /* --- Casos de campo ramificados --- */
 .case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
 .case-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);cursor:pointer;transition:.18s;}
@@ -3687,6 +3729,539 @@ const MODULES = [
     {q:'You have supervised teams, but not on an EPC construction site. Why should we hire you?',
      a:`You're right, and I'm not going to talk around it — my supervision experience was built in a different industry. Let me tell you what transfers and what I have done about what does not. What transfers is the part that is hardest to teach: running shifts, assigning work to crews, holding people to a standard, handling conflict, reporting with numbers that have to hold up when somebody checks them, and coordinating with third parties who have their own priorities. I have done that daily with real consequences. What does not transfer automatically is the technical depth this role needs, so I have worked on it deliberately and specifically: precision alignment to the point of being able to validate a set of dial readings and calculate the shim change at each foot including the cold target; P&ID reading to the point of tracing a system, understanding where a subsystem boundary has to fall and why, and knowing what a turnover package must contain; plus the fundamentals of ASME B31.3 pressure testing, the permit system and completions management. And I'm clear about the non-negotiables: I don't sign what I haven't verified, and I don't let work run under an expired permit. I know I will be learning from people with far more site time than me, and I ask before I assume, which on mechanical work is the safe habit anyway.`},
   ]
+},
+{
+  id:'m21',
+  num:'21',
+  label:'Lazos de Control: Leerlos en el Plano',
+  navDesc:'Los 4 elementos, falla segura, PID en terreno, cascada y split range',
+  title:'Lazos de Control: Cómo se Leen, Cómo Fallan y Cómo se Prueban',
+  subtitle:'De la burbuja al comportamiento real de la planta. Los cuatro elementos de todo lazo, acción directa e inversa, elección y verificación de la falla segura, qué hace cada término del PID en lenguaje de terreno, y los arreglos avanzados que vas a encontrar dibujados: cascada, rango partido, selector y relación.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. Todo Lazo Son Cuatro Piezas</h3>
+      <p>Un lazo de control parece complicado dibujado en un plano lleno de burbujas y líneas segmentadas, y deja de parecerlo en cuanto aceptas que <strong>siempre son las mismas cuatro piezas, en el mismo orden</strong>. Si puedes nombrarlas sobre cualquier plano que te pongan delante, sabes leer lazos.</p>
+      <ol>
+        <li><strong>Elemento primario.</strong> Lo que está en contacto con el fluido y convierte la variable física en algo medible: una placa de orificio, una termorresistencia, un flotador, una celda de presión diferencial.</li>
+        <li><strong>Transmisor.</strong> Convierte esa señal física en una señal estándar —4 a 20 mA, o digital— que puede viajar hasta la sala de control. En muchos instrumentos modernos el primario y el transmisor son el mismo aparato.</li>
+        <li><strong>Controlador.</strong> Compara la medición con el <strong>set point</strong> y calcula una salida. Vive en el DCS o en el PLC, aunque en el plano se dibuje como una burbuja.</li>
+        <li><strong>Elemento final de control.</strong> Ejecuta. Casi siempre una válvula de control con su actuador, a veces un variador de frecuencia sobre un motor.</li>
+      </ol>
+      <p>Y hay una quinta pieza que no se dibuja pero es la que cierra el círculo: <strong>el proceso</strong>. La válvula actúa, el proceso cambia, el primario lo detecta, y vuelve a empezar. A eso se le llama realimentación, y es lo que hace que un lazo sea un lazo y no una cadena de aparatos.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        El ejercicio que conviene convertir en reflejo: ante cualquier P&ID, elige un número de lazo y recorre sus cuatro piezas en voz alta. <em>Mide, transmite, decide, actúa.</em> Si alguna no aparece en el plano, o no hay lazo o te falta mirar en otra hoja.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. El Número de Lazo es lo que Agrupa</h3>
+      <p>En un P&ID real hay decenas de burbujas y la única forma de no perderse es el <strong>número de lazo</strong>. Todos los instrumentos que comparten número pertenecen al mismo lazo: FE-201, FT-201, FIC-201 y FCV-201 son cuatro aparatos distintos de <strong>un solo lazo</strong>, el 201. Si ves un FT-201 y un FCV-204 conectados, o estás mirando mal o hay un arreglo especial que debe estar explicado en una nota.</p>
+      <p>Las letras dicen qué hace cada uno. La primera letra es la <strong>variable medida</strong> —F de flujo, L de nivel, P de presión, T de temperatura, A de análisis— y las siguientes son la <strong>función</strong>: T de transmisor, I de indicador, C de controlador, R de registrador, V de válvula, S de interruptor o switch, A de alarma. Así, <strong>FIC</strong> es "flow indicating controller": controlador de caudal con indicación. <strong>LSHH</strong> es "level switch high high": interruptor de nivel muy alto, es decir, un disparo.</p>
+      <p>Una señal de aviso que conviene tener incorporada: una segunda letra repetida —<strong>HH</strong> o <strong>LL</strong>— casi siempre significa <strong>disparo</strong>, no alarma. Una sola H o L es alarma; la duplicada actúa. Confundirlas en terreno cambia por completo lo que esperas que pase cuando se alcance ese valor.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Acción Directa y Acción Inversa</h3>
+      <p>Es el concepto que más confunde y el que más aparece en entrevistas, porque exige razonar y no memorizar.</p>
+      <p>Un controlador de <strong>acción inversa</strong> hace que, al <strong>subir</strong> la medición, <strong>baje</strong> su salida. Uno de <strong>acción directa</strong> hace lo contrario: si sube la medición, sube la salida. Qué acción corresponde no es una preferencia: se deduce de cómo responde el proceso.</p>
+      <h4>El método para deducirla, sin memorizar</h4>
+      <p>Hazte dos preguntas seguidas. Primero: <em>si abro más la válvula, ¿la variable medida sube o baja?</em> Segundo: <em>entonces, si la variable está por encima del set point, ¿tengo que abrir o cerrar?</em></p>
+      <ul>
+        <li><strong>Calentador con vapor.</strong> Si abro la válvula, la temperatura sube. Si la temperatura está alta, tengo que cerrar. Medición sube, salida baja: <strong>acción inversa</strong>.</li>
+        <li><strong>Nivel de tanque controlado por la salida.</strong> Si abro la válvula de salida, el nivel baja. Si el nivel está alto, tengo que abrir. Medición sube, salida sube: <strong>acción directa</strong>.</li>
+        <li><strong>Nivel de tanque controlado por la entrada.</strong> Si abro la válvula de entrada, el nivel sube. Si el nivel está alto, tengo que cerrar: <strong>acción inversa</strong>.</li>
+      </ul>
+      <p>Hay un segundo lugar donde la dirección se puede invertir, y es la trampa que genera más confusión en terreno: la <strong>acción de la válvula</strong>. Una válvula "aire para abrir" y una "aire para cerrar" responden al revés ante la misma señal. Por eso la configuración correcta del controlador depende de la combinación de <strong>acción del proceso</strong> y <strong>acción de la válvula</strong>, y por eso cambiar una válvula FC por una FO sin tocar nada más deja el lazo descontrolado aunque todo parezca igual.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Regla innegociable</div>
+        Un lazo con la acción invertida no oscila: se va al extremo y se queda ahí, con la válvula 100% abierta o 100% cerrada. Si en una puesta en marcha una válvula de control se va a un extremo y no vuelve, lo primero que se revisa es la acción, antes de tocar un solo parámetro de sintonía.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Falla Segura: la Pregunta que Decide Todo</h3>
+      <p>Toda válvula de control tiene definido qué posición adopta cuando pierde su señal o su aire de instrumentos. Se escribe junto al actuador en el P&ID y se verifica físicamente en comisionamiento.</p>
+      <ul>
+        <li><strong>FC — Fail Closed:</strong> cierra al fallar. Es "aire para abrir": necesita aire para mantenerse abierta, y el resorte la cierra.</li>
+        <li><strong>FO — Fail Open:</strong> abre al fallar. Es "aire para cerrar".</li>
+        <li><strong>FL — Fail Last:</strong> se queda en la última posición. Exige acumulador de aire o un actuador especial, y se usa solo cuando ninguna de las dos posiciones extremas es aceptable.</li>
+      </ul>
+      <h4>Cómo se elige</h4>
+      <p>No se elige por conveniencia operativa sino preguntando: <strong>¿qué pasa si esto se queda así para siempre, sin nadie vigilando?</strong> De ahí salen dos patrones que cubren la mayoría de los casos:</p>
+      <ul>
+        <li>Una válvula que <strong>aporta energía, combustible o reactivo</strong> suele ser <strong>FC</strong>: vapor a un intercambiador, gas a un quemador, alimentación a un reactor exotérmico. Dejarlas abiertas sin control es seguir calentando o alimentando una planta que ya nadie controla.</li>
+        <li>Una válvula que <strong>retira energía o alivia</strong> suele ser <strong>FO</strong>: agua de enfriamiento, retorno de recirculación, descarga a antorcha. Dejarlas abiertas es el estado conservador.</li>
+      </ul>
+      <p>La prueba en terreno es trivial y por eso no hay excusa para saltársela: se <strong>corta el aire de instrumentos</strong> y se mira a dónde va la válvula. Debe coincidir con lo que dice el plano. Si no coincide, el hallazgo es serio porque significa que el resorte, el posicionador o el actuador están montados al revés de lo diseñado, y es exactamente el tipo de error que no se manifiesta hasta el día en que hay una falla real.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. P, I y D en Lenguaje de Terreno</h3>
+      <p>No necesitas las ecuaciones para supervisar, pero sí necesitas saber qué hace cada término y qué síntoma produce cada uno mal puesto.</p>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Término</th><th>Qué hace</th><th>Si te pasas</th><th>Si te quedas corto</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">Proporcional (P)</td><td>Responde en proporción al error actual. Es la fuerza bruta del lazo: cuanto mayor la desviación, mayor la corrección.</td><td>Oscilación sostenida, válvula moviéndose sin parar entre extremos.</td><td>Respuesta lenta y perezosa, y un error permanente que nunca se cierra.</td></tr>
+            <tr><td class="symptom">Integral (I)</td><td>Acumula el error en el tiempo y lo elimina. Es lo que hace que el lazo llegue exactamente al set point y no se quede cerca.</td><td>Sobrepaso grande al arrancar y oscilación lenta; además aparece el windup si la válvula se satura.</td><td>El lazo se estabiliza por debajo o por encima del set point y se queda ahí para siempre.</td></tr>
+            <tr><td class="symptom">Derivativo (D)</td><td>Reacciona a la velocidad del cambio, anticipándose. Útil en procesos lentos como temperatura.</td><td>Amplifica el ruido de la medición: la válvula tiembla con cada chispazo de señal.</td><td>Normalmente nada: la mayoría de los lazos de caudal y nivel funcionan bien sin D.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Dos reglas prácticas que valen más que la teoría: los lazos de <strong>caudal</strong> son rápidos y ruidosos, así que llevan P baja, I rápida y casi nunca D. Los de <strong>temperatura</strong> son lentos, así que admiten P más alta, I lenta y a veces sí D. Y el <strong>windup</strong> merece conocerse: si la válvula ya está al 100% y el error persiste, el término integral sigue acumulando sin efecto, y cuando el proceso por fin responde el lazo tarda muchísimo en descargarse. Los controladores modernos lo limitan automáticamente, pero el síntoma —un lazo que tarda una eternidad en volver tras una saturación— sigue apareciendo.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Cascada: Un Lazo Mandando sobre Otro</h3>
+      <p>En una cascada, la salida de un controlador no va a una válvula sino que se convierte en el <strong>set point de otro controlador</strong>. Al primero se le llama <strong>maestro</strong> o primario, y al segundo <strong>esclavo</strong> o secundario.</p>
+      <p>El ejemplo canónico es un intercambiador: el <strong>TIC</strong> de temperatura de salida (maestro) le dice al <strong>FIC</strong> de caudal de vapor (esclavo) cuánto vapor quiere, y el FIC se encarga de sostener ese caudal moviendo la válvula.</p>
+      <h4>Por qué se hace</h4>
+      <p>Porque la temperatura es una variable <strong>lenta</strong>. Si cae la presión del cabezal de vapor, el caudal baja de inmediato, pero el TIC no se entera hasta que el producto ya salió frío y han pasado minutos. El lazo de caudal, que es <strong>rápido</strong>, detecta la caída en segundos y abre la válvula antes de que la temperatura llegue a moverse. La cascada no controla mejor en régimen permanente: lo que hace es <strong>rechazar perturbaciones</strong> mucho más rápido.</p>
+      <p>La condición para que tenga sentido es que el lazo interno responda al menos tres o cuatro veces más rápido que el externo. Y hay una regla de orden que no se negocia: se <strong>sintoniza primero el esclavo</strong>, con el maestro en manual, y solo cuando el esclavo está estable se sintoniza el maestro. Hacerlo al revés no converge nunca.</p>
+      <p>En el plano la reconoces de inmediato: una línea segmentada que <strong>sale de un controlador y entra a otro controlador</strong>, en vez de ir a una válvula.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Rango Partido (Split Range)</h3>
+      <p>Un controlador manda sobre <strong>dos o más válvulas</strong> repartiendo su rango de salida. Lo típico: de 0 a 50% de señal actúa una válvula y de 50 a 100% actúa la otra.</p>
+      <p>El caso clásico es el control de temperatura de un reactor que a veces necesita calentar y a veces enfriar: con la salida del controlador entre 0 y 50% se abre progresivamente el agua de enfriamiento, y entre 50 y 100% se abre el vapor. Al 50% ambas están cerradas y el reactor queda en reposo térmico. Otro caso frecuente es el control de presión de un recipiente, donde una válvula admite gas de reposición y otra ventea.</p>
+      <p>El punto débil del arreglo está justo en la <strong>zona de transición</strong>: si las válvulas no están bien calibradas, puede haber un tramo en que ambas estén parcialmente abiertas —calentando y enfriando a la vez, que es puro derroche— o un tramo muerto en que ninguna actúa y el control se queda ciego. Verificar esa transición es parte del comisionamiento del lazo, y se hace recorriendo la salida del controlador lentamente de 0 a 100% mientras se observan ambas válvulas.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Selector y Relación</h3>
+      <h4>Selector alto o bajo (override)</h4>
+      <p>Dos controladores compiten por la misma válvula y un bloque selector deja pasar al que más conviene. El ejemplo más común está en los compresores y las bombas: un controlador regula el caudal normalmente, pero si la <strong>presión de descarga</strong> sube hacia un límite peligroso, el controlador de presión toma el mando mediante un selector bajo y cierra, por mucho que el de caudal esté pidiendo abrir.</p>
+      <p>Es un arreglo de <strong>protección continua</strong>, distinto de un enclavamiento: no dispara ni detiene nada, simplemente impide que el proceso cruce un límite. En el plano aparece como un bloque con las letras <strong>HS</strong> o <strong>LS</strong> entre los controladores y la válvula.</p>
+      <h4>Control de relación (ratio)</h4>
+      <p>Un caudal se controla como una <strong>proporción</strong> de otro. El caso típico es la combustión: el aire se controla en relación al combustible para mantener la mezcla correcta. El caudal de combustible es el <strong>caudal salvaje</strong> —lo marca la demanda— y el de aire lo sigue multiplicado por un factor.</p>
+      <p>En quemadores existe un refinamiento que vale la pena conocer porque es puro criterio de seguridad: al <strong>subir</strong> carga se aumenta primero el aire y después el combustible; al <strong>bajar</strong> se reduce primero el combustible y después el aire. Así nunca se pasa por una condición de mezcla rica, que es la que puede producir una deflagración.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Cómo Leer un Lazo en un Plano: Cinco Pasos</h3>
+      <p>Este es el procedimiento que conviene aplicar siempre igual, hasta que salga solo:</p>
+      <ol>
+        <li><strong>Localiza el número de lazo</strong> y marca con color todas las burbujas que lo comparten. Ya tienes el lazo acotado.</li>
+        <li><strong>Encuentra el elemento final</strong>: es la única burbuja cuya línea segmentada termina en una válvula con actuador dibujado. Eso te dice <strong>qué manipula</strong> el lazo.</li>
+        <li><strong>Encuentra el elemento primario y el transmisor</strong>: te dicen <strong>qué mide</strong> y, muy importante, <strong>dónde</strong> lo mide. Un TT a la salida del equipo y uno a la entrada dan lazos con comportamientos completamente distintos.</li>
+        <li><strong>Mira de dónde recibe el set point el controlador.</strong> Si viene de otro controlador, estás ante una cascada y el lazo que tienes delante es el esclavo.</li>
+        <li><strong>Lee la falla segura de la válvula</strong> y pregúntate si tiene sentido con lo que acabas de entender. Si no te cuadra, o entendiste mal el lazo o hay un error en el plano — y ambas cosas conviene resolverlas antes de seguir.</li>
+      </ol>
+      <p>Con esos cinco pasos puedes describir cualquier lazo en una frase: <em>el lazo 301 mide temperatura a la salida del proceso, manda sobre el caudal de vapor a través de una cascada, y la válvula de vapor cierra ante falla</em>. Esa frase es exactamente lo que se espera de ti cuando en una entrevista te ponen un P&ID sobre la mesa.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>9. Qué se Prueba de un Lazo en Comisionamiento</h3>
+      <p>Un lazo no se da por bueno porque los aparatos estén instalados. Se verifica por partes y en un orden que va de lo estático a lo dinámico:</p>
+      <ul>
+        <li><strong>Loop check.</strong> Se simula la variable en el campo y se comprueba que el DCS muestre el valor correcto, <strong>en la dirección correcta</strong> y con el rango correcto. Un transmisor invertido es un hallazgo clásico, y crítico si ese transmisor alimenta un enclavamiento.</li>
+        <li><strong>Stroke test.</strong> Se comanda la válvula desde el DCS al 0, 25, 50, 75 y 100% y se verifica la posición real en terreno. Revela histéresis, fricción del empaque, posicionador mal calibrado y topes mal puestos.</li>
+        <li><strong>Prueba de falla segura.</strong> Se corta el aire y se comprueba a dónde va la válvula. Debe coincidir con el plano.</li>
+        <li><strong>Tiempo de carrera.</strong> Para válvulas de disparo se mide cuánto tarda en cerrar. Suele haber un tiempo máximo especificado, y en válvulas grandes no es un dato trivial.</li>
+        <li><strong>Verificación de la acción del controlador</strong> y de las alarmas y disparos asociados, contra la matriz causa-efecto.</li>
+        <li><strong>Sintonía</strong>, que ya es puesta en marcha con proceso real: primero el esclavo si hay cascada, después el maestro.</li>
+      </ul>
+      <div class="field-alert">
+        <div class="alert-tag">Regla de oro</div>
+        El loop check se hace extremo a extremo, desde el elemento en campo hasta la pantalla, y lo firma quien lo presenció. Un loop verificado desde la sala de control forzando el valor en el DCS no verifica absolutamente nada: justamente salta por encima de todo lo que podía estar mal.
+      </div>
+    </div>
+  `,
+  failures:[
+    {symptom:'Al poner el lazo en automático la válvula se va al 100% o al 0% y se queda ahí, sin oscilar', cause:'Acción del controlador invertida respecto a la combinación de proceso y acción de la válvula', fix:'Deducir la acción correcta preguntando si al abrir la válvula la variable sube o baja, corregir el parámetro de acción y repetir la prueba antes de tocar la sintonía'},
+    {symptom:'Una válvula de control se cambió por una de falla opuesta y el lazo dejó de controlar aunque el instrumento es equivalente', cause:'Cambiar entre aire-para-abrir y aire-para-cerrar invierte la dirección efectiva del lazo', fix:'Al cambiar la acción de la válvula, invertir también la acción del controlador y volver a verificar falla segura y stroke test'},
+    {symptom:'La variable oscila de forma sostenida con un período regular y la válvula se mueve entre extremos', cause:'Ganancia proporcional demasiado alta, o válvula sobredimensionada que trabaja en un tramo muy pequeño de su carrera', fix:'Poner el lazo en manual para confirmar que la oscilación es del lazo y no del proceso; bajar ganancia y, si la válvula opera siempre bajo el 20% de apertura, levantarlo como hallazgo de dimensionamiento'},
+    {symptom:'El lazo se estabiliza siempre un poco por debajo del set point y nunca llega a alcanzarlo', cause:'Acción integral insuficiente o desactivada: solo con proporcional queda un error permanente', fix:'Incorporar o acelerar la acción integral, que es el único término capaz de eliminar el error en régimen permanente'},
+    {symptom:'Tras una saturación de la válvula, el lazo tarda muchísimo en volver al set point', cause:'Windup del término integral: siguió acumulando error mientras la válvula estaba al límite y sin efecto', fix:'Activar la limitación anti-windup del controlador y revisar por qué el lazo llegó a saturar, que suele indicar válvula mal dimensionada o una perturbación no atendida'},
+    {symptom:'La válvula tiembla continuamente con movimientos pequeños y rápidos', cause:'Acción derivativa amplificando el ruido de la medición, o señal del transmisor ruidosa sin filtrar', fix:'Reducir o eliminar la acción derivativa, aplicar un filtro a la medición y revisar la instalación del transmisor, que a menudo es la fuente real del ruido'},
+    {symptom:'En una cascada el conjunto nunca se estabiliza por mucho que se ajuste el controlador maestro', cause:'Se sintonizó el maestro antes que el esclavo, o el esclavo está mal sintonizado', fix:'Poner el maestro en manual, sintonizar el esclavo hasta que responda limpio y rápido, y solo entonces sintonizar el maestro'},
+    {symptom:'En un lazo de rango partido el proceso calienta y enfría a la vez en cierta zona de operación', cause:'Solape en la zona de transición: ambas válvulas parcialmente abiertas por calibración incorrecta de sus rangos', fix:'Recorrer la salida del controlador de 0 a 100% observando ambas válvulas y recalibrar los posicionadores para que la transición quede limpia, sin solape ni banda muerta'},
+    {symptom:'Al cortar el aire de instrumentos la válvula va a la posición contraria a la indicada en el P&ID', cause:'Resorte, actuador o posicionador montados en configuración opuesta a la especificada', fix:'Detener la aceptación del lazo, corregir el montaje del actuador según el datasheet y repetir la prueba de falla segura dejando constancia en el ITR'},
+    {symptom:'Un lazo aparece verificado en el ITR pero en la primera operación la medición resulta invertida', cause:'El loop check se hizo forzando el valor desde el DCS en lugar de simular la variable en el elemento de campo', fix:'Repetir el loop check extremo a extremo simulando en campo, con la firma de quien lo presenció en terreno'},
+  ],
+  slang:[
+    {term:'Set point (SP)', translation:'<b>Valor deseado</b> — el número al que el controlador intenta llevar la variable.'},
+    {term:'Process Variable (PV)', translation:'<b>Variable de proceso</b> — lo que realmente está midiendo el transmisor en este instante.'},
+    {term:'Controller output (OP)', translation:'<b>Salida del controlador</b> — el porcentaje que se manda al elemento final.'},
+    {term:'Reverse acting / Direct acting', translation:'<b>Acción inversa / directa</b> — si al subir la medición la salida baja o sube.'},
+    {term:'Fail Closed (FC) / Fail Open (FO)', translation:'<b>Falla cerrada / falla abierta</b> — posición que adopta la válvula al perder aire o señal.'},
+    {term:'Air to open / Air to close', translation:'<b>Aire para abrir / para cerrar</b> — la otra forma de decir lo mismo, mirando al actuador.'},
+    {term:'Cascade: master and slave', translation:'<b>Cascada: maestro y esclavo</b> — la salida del primero es el set point del segundo.'},
+    {term:'Split range', translation:'<b>Rango partido</b> — un controlador repartiendo su salida entre dos válvulas.'},
+    {term:'Override / High-Low selector', translation:'<b>Selector de anulación</b> — bloque que deja pasar al controlador más restrictivo de dos.'},
+    {term:'Ratio control / Wild flow', translation:'<b>Control de relación / caudal salvaje</b> — un caudal sigue a otro multiplicado por un factor.'},
+    {term:'Reset windup', translation:'<b>Saturación del integral</b> — el integral sigue acumulando con la válvula al límite, y el lazo tarda en recuperarse.'},
+    {term:'Bumpless transfer', translation:'<b>Transferencia sin salto</b> — pasar de manual a automático sin que la válvula dé un brinco.'},
+    {term:'Stroke test', translation:'<b>Prueba de carrera</b> — comandar la válvula a 0, 25, 50, 75 y 100% y verificar la posición real en terreno.'},
+  ],
+  qa:[
+    {q:'Explain the four elements of a control loop using an example from a P&ID.',
+     a:`Every loop is the same four pieces in the same order, and I find it useful to say them out loud whenever I look at a drawing: measure, transmit, decide, act. Take a flow loop numbered 201. The primary element is the orifice plate, FE-201, which is in contact with the fluid and creates a differential pressure proportional to the square of the flow. The transmitter, FT-201, converts that differential into a four to twenty milliamp signal that can travel to the control room. The controller, FIC-201, compares that measurement against the set point and calculates an output. And the final control element, FCV-201, is the valve that actually modulates the flow. There is a fifth piece that never gets drawn, which is the process itself — the valve moves, the flow changes, the orifice sees it, and that is what closes the loop and makes it feedback control rather than just a chain of instruments.`},
+    {q:'How do you work out whether a controller should be direct or reverse acting?',
+     a:`I never memorise it, I derive it with two questions. First: if I open the valve further, does the measured variable go up or down? Second: so if the variable is above set point, do I need to open or close? Take a heater with a steam valve. Opening the valve raises the temperature, so if the temperature is high I need to close — measurement up, output down, which is reverse acting. Now take level controlled on the outlet of a tank. Opening the valve lowers the level, so if the level is high I open further — measurement up, output up, which is direct acting. And the same tank controlled on the inlet flips back to reverse. There is a second place the direction can invert, which catches people out, and that is the valve action itself: an air-to-open and an air-to-close valve respond oppositely to the same signal, so the correct controller setting depends on the combination of process action and valve action. That is exactly why swapping a fail-closed valve for a fail-open one without changing anything else leaves the loop uncontrollable even though everything looks identical.`},
+    {q:'How is fail-safe position decided, and how do you verify it in the field?',
+     a:`It is decided by asking one question: what happens if this valve stays in that position forever with nobody watching? That gives you two patterns that cover most cases. A valve that adds energy, fuel or reactant is almost always fail closed — steam to an exchanger, gas to a burner, feed to an exothermic reactor — because leaving it open means you keep heating or feeding a plant nobody is controlling any more. A valve that removes energy or relieves is usually fail open — cooling water, recirculation, flare discharge — because open is the conservative state. Verifying it is almost embarrassingly simple, which is why there is no excuse for skipping it: you cut the instrument air and watch where the valve goes, and it has to match the drawing. If it does not, that is a serious finding, because it means the spring or the actuator is assembled opposite to the design, and that kind of error stays invisible until the day there is a real failure.`},
+    {q:'What does a cascade loop do that a single loop cannot, and how do you tune one?',
+     a:`A cascade rejects disturbances far faster. The classic case is an exchanger where the temperature controller is the master and a steam flow controller is the slave. Temperature is a slow variable: if the steam header pressure drops, the flow falls immediately but the temperature controller does not find out until the product has already come out cold, which can be minutes later. The flow loop is fast, so it sees the drop within seconds and opens the valve before the temperature ever moves. It does not control better in steady state — what it buys you is speed against upsets, and the rule of thumb is that it is worth doing when the inner loop responds at least three or four times faster than the outer one. Tuning has a strict order: you put the master in manual, tune the slave until it responds cleanly, and only then tune the master. Doing it the other way round never converges, because you are tuning against a moving target. And on the drawing you recognise a cascade instantly, because the dashed line leaves one controller and arrives at another controller instead of going to a valve.`},
+    {q:'A control valve goes hard to one extreme and stays there when the loop is put in automatic. Where do you start?',
+     a:`I check the controller action before I touch a single tuning parameter, because that symptom is characteristic. A badly tuned loop oscillates — it hunts around the set point. A loop with inverted action does not oscillate at all: it drives to one limit and sits there, because every correction it makes pushes the variable further from where it wants to be. So I derive the correct action from the process and the valve action, confirm what the controller is actually configured as, and check whether anyone recently changed the valve, the positioner or the actuator, because swapping between air-to-open and air-to-close inverts the loop. Only once the direction is right do I look at tuning, and the first diagnostic there is free: put the loop in manual and see whether the oscillation stops, because that tells you immediately whether the problem lives inside the loop or is coming from the process.`},
+    {q:'What testing does a control loop go through during pre-commissioning and commissioning?',
+     a:`It goes from static to dynamic. The loop check comes first: we simulate the variable at the field element and confirm the DCS reads the right value, in the right direction, over the right range — and it has to be done end to end from the field, because forcing the value in the DCS verifies nothing, it jumps over everything that could actually be wrong. Then the stroke test, commanding the valve to zero, twenty five, fifty, seventy five and a hundred percent and checking real position in the field, which exposes hysteresis, packing friction, a miscalibrated positioner or wrongly set limit stops. Then the fail-safe test, cutting the air and watching where the valve goes. For trip valves we also measure closing time against the specified maximum. We verify the controller action and all the associated alarms and trips against the cause and effect matrix. And tuning comes last, with real process, slave first if there is a cascade.`},
+    {q:'What is split range control and where does it typically go wrong?',
+     a:`Split range is one controller driving two or more valves by dividing up its output range — typically zero to fifty percent operates one valve and fifty to a hundred operates the other. The classic application is a reactor that sometimes needs heating and sometimes cooling: below fifty percent the controller progressively opens cooling water, above fifty it opens steam, and at exactly fifty both are shut and the reactor sits thermally neutral. Another common one is vessel pressure, with one valve admitting make-up gas and another venting. Where it goes wrong is almost always the transition zone. If the positioners are not calibrated precisely, you either get an overlap, where both valves are partly open and you are heating and cooling simultaneously, which is pure waste, or a dead band where neither valve acts and the controller is effectively blind. Verifying that transition is part of commissioning the loop, and the way to do it is to walk the controller output slowly from zero to a hundred while somebody watches both valves.`},
+  ]
+},
+{
+  id:'m22',
+  num:'22',
+  label:'Los Lazos que Aparecen en Toda Planta',
+  navDesc:'Nivel, caudal, presión, temperatura, caudal mínimo, anti-surge y caldera',
+  title:'Catálogo de Lazos Reales: Para Qué Está Cada Uno, Cómo se Dibuja y Cómo Falla',
+  subtitle:'Ocho arreglos de control que vas a encontrar en cualquier planta de proceso del mundo. De cada uno: qué variable se manipula y por qué esa y no otra, cómo aparece en el P&ID, qué le pasa en terreno y qué se verifica durante el comisionamiento.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. La Pregunta que Ordena Todo el Módulo</h3>
+      <p>Ante cualquier lazo hay una sola pregunta de diseño que importa: <strong>¿qué se manipula para controlar esta variable?</strong> Casi siempre existe más de una opción y la elegida responde a una razón concreta. Entender esa razón es lo que te permite leer un lazo que nunca habías visto, y también lo que te permite detectar cuando uno está mal planteado.</p>
+      <p>Esta es la tabla que conviene llevar en la cabeza. Las ocho secciones siguientes la desarrollan una por una:</p>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Lazo</th><th>Qué se manipula</th><th>Por qué eso y no otra cosa</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">Nivel de tanque</td><td>El caudal de entrada, o el de salida</td><td>Depende de qué corriente puedes mandar tú y cuál te viene impuesta por el proceso de al lado.</td></tr>
+            <tr><td class="symptom">Caudal</td><td>Válvula en la descarga</td><td>Nunca en la succión de una bomba: estrangular ahí hace cavitar.</td></tr>
+            <tr><td class="symptom">Presión de recipiente</td><td>Salida de gas, o entrada de gas de reposición</td><td>Según si el recipiente tiende a subir o a bajar de presión solo.</td></tr>
+            <tr><td class="symptom">Temperatura de intercambiador</td><td>El caudal del fluido de servicio</td><td>El de proceso lo marca la planta; el de servicio es el que puedes mover.</td></tr>
+            <tr><td class="symptom">Caudal mínimo de bomba</td><td>Una recirculación de vuelta al origen</td><td>Garantiza caudal sin detener la bomba.</td></tr>
+            <tr><td class="symptom">Anti-surge de compresor</td><td>Recirculación de descarga a succión</td><td>Mantiene al compresor lejos de la línea de surge.</td></tr>
+            <tr><td class="symptom">Interfase en separador</td><td>Salida de la fase pesada</td><td>Es la única que puedes mover sin alterar el resto de la separación.</td></tr>
+            <tr><td class="symptom">Nivel de caldera</td><td>Agua de alimentación, con tres elementos</td><td>Un solo elemento se deja engañar por el hinchamiento del nivel.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. Control de Nivel de Tanque</h3>
+      <p>Un lazo LT, LIC y LCV. Lo único que hay que decidir es <strong>dónde va la válvula</strong>, y eso no es una preferencia estética: cambia la acción del controlador y cambia lo que pasa cuando el lazo falla.</p>
+      <ul>
+        <li><strong>Control sobre la entrada</strong> (acción inversa): se usa cuando el consumo aguas abajo manda y tú solo puedes regular lo que llega. Es el arreglo de un tanque pulmón que alimenta un proceso continuo.</li>
+        <li><strong>Control sobre la salida</strong> (acción directa): se usa cuando la entrada te viene impuesta —por ejemplo el retorno de otra unidad— y lo único que puedes mover es el vaciado.</li>
+      </ul>
+      <h4>Por qué el control de nivel se sintoniza distinto</h4>
+      <p>Un tanque es un <strong>integrador</strong>: si entra más de lo que sale, el nivel sube indefinidamente y no se estabiliza solo en ningún valor. Eso tiene una consecuencia práctica importante: los lazos de nivel se sintonizan <strong>lentos y suaves</strong>, con ganancia baja. Un nivel sintonizado agresivamente traslada cada perturbación de caudal al proceso de aguas abajo, y en una planta en cadena eso se amplifica tanque a tanque hasta desestabilizar la unidad entera. En muchos casos lo que se busca deliberadamente no es mantener el nivel exacto sino <strong>absorber</strong> las variaciones, que es justamente para lo que existe el tanque.</p>
+      <h4>Lo que acompaña siempre</h4>
+      <p>Un lazo de nivel de tanque rara vez va solo. Lo habitual es encontrar junto a él un <strong>LSHH</strong> que corta la alimentación antes de rebosar, un <strong>LSLL</strong> que detiene la bomba de salida antes de que trabaje en seco y destruya el sello, un indicador local de nivel para poder verificar en terreno, y en tanques presurizados una PSV y un sistema de venteo.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Control de Caudal</h3>
+      <p>El lazo más rápido y el más común. FE o elemento equivalente, FT, FIC y FCV, con la válvula siempre <strong>aguas abajo del elemento de medición</strong> por dos razones: en succión no se estrangula nunca, y el transmisor debe ver el caudal antes de que la turbulencia de la válvula ensucie la medición.</p>
+      <h4>Lo que lo distingue en la práctica</h4>
+      <p>Es un lazo <strong>rápido y ruidoso</strong>: responde en segundos y la señal viene llena de pulsaciones. Por eso se sintoniza con ganancia proporcional baja y acción integral rápida, y casi nunca lleva derivativo —el D solo amplificaría el ruido—.</p>
+      <p>Con placa de orificio hay un detalle que conviene tener presente: la diferencial es proporcional al <strong>cuadrado</strong> del caudal, de modo que a bajo caudal la señal es diminuta y la medición pierde precisión. El rango útil práctico de una placa va aproximadamente del 30 al 100% del caudal de diseño. Si el proceso necesita operar habitualmente por debajo de eso, la placa es la tecnología equivocada y hay que ir a un medidor másico o de otro principio.</p>
+      <h4>Lo que se verifica en terreno</h4>
+      <p>Que la placa esté <strong>instalada en el sentido correcto</strong> —tiene un lado de entrada y otro de salida, y montada al revés mide mal sin dar ningún síntoma evidente—, que se respeten los tramos rectos aguas arriba y aguas abajo, que las tomas de presión estén orientadas según el fluido, y que las líneas de impulso al transmisor no tengan aire atrapado si el servicio es líquido.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Control de Presión</h3>
+      <p>La presión de un recipiente se controla manipulando una de dos cosas, según hacia dónde tienda a irse sola:</p>
+      <ul>
+        <li>Si el recipiente <strong>genera</strong> gas o vapor y tiende a subir de presión, se controla la <strong>salida</strong>: una válvula que ventea a antorcha o a un sistema de recuperación.</li>
+        <li>Si el recipiente <strong>consume</strong> y tiende a caer, se controla la <strong>entrada</strong> de un gas de reposición, típicamente nitrógeno.</li>
+        <li>Si puede ir en ambos sentidos, se usa <strong>rango partido</strong>: una válvula admite y otra ventea, con ambas cerradas en la zona central.</li>
+      </ul>
+      <p>Un caso específico que conviene conocer es el <strong>colchón de nitrógeno</strong> de los tanques de almacenamiento: mantiene una ligera sobrepresión para que no entre aire, lo que evita formar mezcla inflamable dentro del tanque y además protege el producto de la oxidación y la humedad. Es un lazo sencillo y de altísima importancia en seguridad.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        No confundas nunca el <strong>control</strong> de presión con la <strong>protección</strong> de presión. El lazo PIC regula en operación normal; la PSV es una protección mecánica independiente que actúa cuando el control ya falló. Una PSV no es el respaldo del lazo: es la capa siguiente, y por eso no puede compartir con él ni la toma, ni la señal, ni la energía.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Control de Temperatura en Intercambiadores</h3>
+      <p>Se manipula el <strong>caudal del fluido de servicio</strong> —vapor, aceite térmico, agua de enfriamiento— porque el caudal de proceso lo marca la planta y no es tuyo para mover.</p>
+      <p>Cuando hace falta respuesta rápida se monta en <strong>cascada</strong>: TIC maestro sobre FIC esclavo. Y cuando el servicio es vapor condensante existe una alternativa que aparece a menudo y confunde si no la conoces: en vez de estrangular la entrada de vapor, se controla la <strong>salida de condensado</strong>, inundando deliberadamente parte del haz de tubos para reducir la superficie efectiva de intercambio. Es más lento pero evita los problemas de estrangular vapor a baja carga.</p>
+      <h4>Lo que hay que verificar</h4>
+      <ul>
+        <li><strong>Dónde está el TT.</strong> A la salida del proceso es lo normal. Montarlo demasiado cerca del equipo, o en un codo, o con un termopozo sobredimensionado, mete un retardo que hace imposible sintonizar el lazo.</li>
+        <li><strong>La trampa de vapor.</strong> Si falla cerrada, el condensado inunda la carcasa y el equipo deja de calentar aunque la válvula esté abierta del todo — y el síntoma se confunde fácilmente con un problema de control.</li>
+        <li><strong>El golpe de ariete</strong> por condensado acumulado, que en vapor no es una molestia sino un riesgo real para la integridad del equipo.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Recirculación de Caudal Mínimo de Bomba</h3>
+      <p>Una bomba centrífuga operando muy por debajo de su caudal de diseño no está simplemente "haciendo menos": está sufriendo. Casi toda la potencia del motor se convierte en <strong>calor dentro de la carcasa</strong> porque no hay caudal que se lo lleve; aparece recirculación interna; el empuje radial se desequilibra y genera vibración y carga sobre los rodamientos; y puede llegar a cavitar y erosionar el impulsor. El fabricante especifica un <strong>caudal mínimo continuo</strong> y ese valor no es negociable.</p>
+      <p>La solución es una línea de recirculación que devuelve parte del caudal al tanque de origen, tomada siempre <strong>aguas arriba de la válvula de control</strong> para que siga existiendo aunque la FCV cierre del todo. Hay dos formas de hacerla:</p>
+      <ul>
+        <li><strong>Recirculación continua</strong> con un orificio de restricción fijo: sencilla, sin partes móviles, pero desperdicia energía permanentemente porque recircula aunque no haga falta.</li>
+        <li><strong>Recirculación controlada</strong> con una válvula que abre solo cuando el caudal principal cae por debajo del mínimo: más eficiente, y es lo habitual en bombas grandes. En el plano se ve como un FIC que mide el caudal principal y actúa sobre la válvula de la línea de retorno.</li>
+      </ul>
+      <p>El retorno debe llevarse al <strong>tanque</strong>, no a la succión de la bomba: si se recircula directo a la succión, el líquido caliente vuelve a entrar, se va calentando vuelta tras vuelta, sube su presión de vapor y termina haciendo cavitar la bomba.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Anti-Surge de Compresor</h3>
+      <p>Es el mismo principio que el caudal mínimo de una bomba, pero con consecuencias mucho más violentas. Un compresor centrífugo tiene una <strong>línea de surge</strong>: por debajo de cierto caudal para una relación de compresión dada, el flujo se invierte bruscamente dentro de la máquina, varias veces por segundo. El resultado son sacudidas, ruido severo, empuje axial sobre los cojinetes y daño que puede ser catastrófico en cuestión de segundos.</p>
+      <p>El lazo anti-surge mide caudal y presión diferencial, calcula la posición de operación respecto a la curva de surge, y abre una <strong>válvula de recirculación</strong> de descarga a succión para mantener caudal suficiente. Tiene tres características que lo distinguen de cualquier otro lazo de la planta:</p>
+      <ul>
+        <li>Opera sobre una <strong>línea de control trazada con margen</strong> respecto a la de surge, no sobre la de surge misma. Ese margen es la zona de seguridad.</li>
+        <li>Es deliberadamente <strong>asimétrico</strong>: abre muy rápido y cierra muy despacio. Ante la duda, abre — porque recircular de más cuesta energía y entrar en surge cuesta la máquina.</li>
+        <li>La recirculación debe pasar por un <strong>enfriador</strong>, porque el gas comprimido vuelve caliente y si se recircula sin enfriar la temperatura de succión sube en espiral.</li>
+      </ul>
+      <p>Es, junto con el sistema de seguridad, el lazo más crítico de un tren de compresión, y normalmente lo suministra el propio fabricante como un sistema dedicado con su propio controlador rápido en vez de implementarlo en el DCS general.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Nivel e Interfase en Separadores</h3>
+      <p>En un separador trifásico conviven gas, hidrocarburo y agua, y hay tres lazos trabajando a la vez: <strong>presión</strong> sobre la salida de gas, <strong>nivel</strong> de la fase ligera, e <strong>interfase</strong> entre el agua y el hidrocarburo.</p>
+      <p>El control de interfase es el más delicado porque la medición es intrínsecamente difícil. Se hace por diferencia de densidad, y el problema es que entre las dos fases no hay una frontera nítida sino una <strong>emulsión</strong> de espesor variable, de modo que el transmisor tiene que decidir dónde está una superficie que en realidad es una zona difusa. Si el control falla, el agua se va por la salida de hidrocarburo o al revés, y ambas cosas tienen consecuencias aguas abajo.</p>
+      <p>Lo que se verifica en comisionamiento: el <strong>rango y la calibración de densidad</strong> del transmisor de interfase contra las densidades reales del proyecto, el funcionamiento de los rompeolas y platos internos, y que los niveles de alarma y disparo estén coherentes con las conexiones físicas del recipiente.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Nivel de Caldera a Tres Elementos</h3>
+      <p>Es el ejemplo clásico de por qué a veces un solo lazo no basta, y una pregunta de entrevista muy frecuente cuando hay generación de vapor en el alcance.</p>
+      <p>El fenómeno se llama <strong>hinchamiento</strong> (swell) y es contraintuitivo: cuando aumenta bruscamente la demanda de vapor, la presión del domo cae, las burbujas de vapor dentro del agua se expanden, y el nivel <strong>sube</strong> — justo en el momento en que la caldera está perdiendo agua más rápido que nunca. Un controlador de nivel sencillo ve subir el nivel y <strong>cierra</strong> el agua de alimentación, que es exactamente lo contrario de lo que hace falta. Al revés ocurre lo mismo: al bajar la demanda, el nivel aparenta caer (shrink) y el controlador mete agua de más.</p>
+      <p>El control a <strong>tres elementos</strong> resuelve esto combinando tres mediciones:</p>
+      <ol>
+        <li><strong>Nivel del domo</strong>, que es lo que se quiere controlar.</li>
+        <li><strong>Caudal de vapor</strong> que sale, que es la demanda real y se usa como <strong>anticipación</strong>: si sale más vapor, hace falta más agua, sin esperar a que el nivel se mueva.</li>
+        <li><strong>Caudal de agua de alimentación</strong>, que cierra un lazo de caudal rápido en el interior y corrige al instante cualquier variación de la presión de alimentación.</li>
+      </ol>
+      <p>Con los tres, la caldera responde a la demanda antes de que el nivel se entere, y deja de dejarse engañar por el hinchamiento. En plantas con arranques frecuentes se usa un arreglo mixto: un elemento a baja carga, donde las mediciones de caudal no son fiables, y transferencia a tres elementos al superar cierta carga.</p>
+      <div class="field-alert">
+        <div class="alert-tag">Regla de oro</div>
+        Cuando un lazo se comporta al revés de lo que dicta el sentido común, antes de culpar a la sintonía pregunta si el <strong>proceso</strong> tiene una dinámica que no estás viendo. El hinchamiento de una caldera es el ejemplo perfecto: no hay ganancia ni integral que arregle un controlador que está midiendo algo que miente en el momento exacto en que más importa.
+      </div>
+    </div>
+  `,
+  failures:[
+    {symptom:'El nivel de un tanque pulmón sigue exactamente su set point pero el proceso aguas abajo se desestabiliza', cause:'Lazo de nivel sintonizado demasiado agresivo: traslada cada perturbación de caudal en vez de absorberla', fix:'Bajar la ganancia y suavizar el lazo; en un tanque pulmón el objetivo es amortiguar variaciones, no sostener un nivel exacto'},
+    {symptom:'La medición de caudal es errática e imprecisa cuando la planta opera a carga reducida', cause:'Placa de orificio trabajando por debajo del 30% de su rango, donde la diferencial es demasiado pequeña', fix:'Confirmar el rango real de operación y, si se opera habitualmente a baja carga, cambiar la tecnología de medición en vez de recalibrar el transmisor'},
+    {symptom:'El caudal indicado no corresponde al real y no hay ningún síntoma evidente de falla', cause:'Placa de orificio instalada en sentido invertido, o tramos rectos aguas arriba insuficientes', fix:'Verificar la marca de entrada de la placa y las distancias a codos y accesorios contra la norma de instalación, corrigiendo antes de aceptar el lazo'},
+    {symptom:'El intercambiador deja de calentar aunque la válvula de vapor está completamente abierta', cause:'Trampa de vapor fallada cerrada: el condensado inunda la carcasa y anula la superficie de intercambio', fix:'Verificar la trampa con el sistema en servicio, purgar el condensado acumulado y revisar el dimensionamiento de la trampa para la carga real'},
+    {symptom:'Una bomba vibra, se calienta y pierde rendimiento cuando el proceso baja su demanda', cause:'Operación por debajo del caudal mínimo continuo del fabricante, sin línea de recirculación o con ella mal dimensionada', fix:'Instalar o habilitar la recirculación de caudal mínimo tomada aguas arriba de la válvula de control, con retorno al tanque y no a la succión'},
+    {symptom:'La bomba cavita progresivamente cuando lleva un rato recirculando', cause:'La línea de recirculación retorna directamente a la succión: el líquido se calienta vuelta tras vuelta y sube su presión de vapor', fix:'Rerutear el retorno al tanque de origen, donde el líquido se mezcla con la masa fría, y verificar el margen de NPSH en la condición de recirculación'},
+    {symptom:'Un compresor centrífugo da sacudidas violentas y ruido severo al reducir carga', cause:'Entrada en surge por caudal insuficiente, con lazo anti-surge mal calibrado o válvula de recirculación demasiado lenta', fix:'Verificar la línea de control contra la curva de surge del fabricante, comprobar el tiempo de apertura de la válvula y confirmar que la recirculación pasa por su enfriador'},
+    {symptom:'El agua sale por la salida de hidrocarburo de un separador trifásico', cause:'Control de interfase descalibrado: el transmisor de densidad no está ajustado a las densidades reales, o la emulsión confunde la medición', fix:'Recalibrar el transmisor de interfase con las densidades del proyecto, verificar internos y rompeolas, y revisar el tiempo de residencia disponible'},
+    {symptom:'Al aumentar bruscamente la demanda de vapor, el control de nivel de la caldera cierra el agua de alimentación', cause:'Control de un solo elemento engañado por el hinchamiento: el nivel sube aparentemente justo cuando falta agua', fix:'Implementar control a tres elementos incorporando caudal de vapor como anticipación y caudal de agua como lazo interno rápido'},
+    {symptom:'La presión de un recipiente oscila entre la válvula de admisión y la de venteo', cause:'Rango partido mal calibrado, con solape o banda muerta en la zona de transición', fix:'Recorrer la salida del controlador de 0 a 100% observando ambas válvulas y recalibrar los posicionadores para que la transición quede limpia'},
+  ],
+  slang:[
+    {term:'Surge line / Anti-surge control', translation:'<b>Línea de bombeo / control anti-surge</b> — el límite por debajo del cual el flujo del compresor se invierte, y el lazo que lo evita.'},
+    {term:'Minimum flow / Recycle line', translation:'<b>Caudal mínimo / línea de recirculación</b> — el caudal bajo el cual la bomba se daña, y la línea que lo garantiza.'},
+    {term:'Swell and shrink', translation:'<b>Hinchamiento y contracción</b> — el nivel de una caldera que sube al caer la presión y baja al subirla, engañando al control.'},
+    {term:'Three-element control', translation:'<b>Control a tres elementos</b> — nivel, caudal de vapor y caudal de agua combinados en el control de una caldera.'},
+    {term:'Feedforward', translation:'<b>Anticipación</b> — corregir a partir de una perturbación medida, antes de que afecte a la variable controlada.'},
+    {term:'Interface level', translation:'<b>Nivel de interfase</b> — la frontera entre dos fases líquidas dentro de un separador.'},
+    {term:'Blanket gas / Nitrogen blanketing', translation:'<b>Colchón de nitrógeno</b> — sobrepresión que impide la entrada de aire a un tanque.'},
+    {term:'Surge drum / Buffer tank', translation:'<b>Tanque pulmón</b> — recipiente cuya función es absorber variaciones, no mantener un nivel exacto.'},
+    {term:'Restriction orifice (RO)', translation:'<b>Orificio de restricción</b> — placa fija que limita caudal sin partes móviles, común en recirculaciones continuas.'},
+    {term:'Steam trap', translation:'<b>Trampa de vapor</b> — deja pasar el condensado y retiene el vapor vivo; fallada cierra o desperdicia energía.'},
+  ],
+  qa:[
+    {q:'Why is a tank level loop tuned slowly, when other loops are tuned to respond fast?',
+     a:`Because a tank is an integrator, not a self-regulating process. If more goes in than comes out the level simply keeps rising; it does not settle at some natural value the way a flow or a pressure does. But the more practical reason is what the tank is there for. A buffer tank exists to absorb variation, so if I tune the level loop aggressively it will pass every inlet disturbance straight through to the downstream unit, and in a plant with tanks in series that amplifies from vessel to vessel until the whole unit is hunting. So for a buffer the objective is deliberately not to hold the level precisely — it is to let the level float within a band and keep the outlet flow smooth. I would tune it differently for a vessel where level really is critical, like a separator feeding a pump with limited NPSH, but I would make that a conscious decision rather than a default.`},
+    {q:'Explain minimum flow protection on a centrifugal pump.',
+     a:`A centrifugal pump running well below its design flow is not simply doing less work, it is damaging itself. Almost all the motor power ends up as heat inside the casing because there is no flow carrying it away; you get internal recirculation, radial thrust goes out of balance which loads the bearings and causes vibration, and eventually the liquid flashes and the impeller erodes. The manufacturer specifies a minimum continuous flow and that figure is not negotiable. The fix is a recirculation line back to the source, taken off upstream of the control valve so it still exists when that valve closes completely. It can be a continuous recycle through a fixed restriction orifice, which is simple but wastes energy permanently, or a controlled recycle where a valve opens only when main flow drops below the minimum, which is what you normally see on larger pumps. And one detail that matters: the return goes back to the tank, not to the pump suction. Recycling straight to suction sends hot liquid round and round, the temperature climbs each pass, vapour pressure rises and you end up cavitating the pump you were trying to protect.`},
+    {q:'What is compressor surge and how does the anti-surge loop prevent it?',
+     a:`Below a certain flow for a given compression ratio, the flow through a centrifugal compressor reverses violently, several times a second. You get shaking, severe noise, axial thrust on the bearings, and damage that can be catastrophic within seconds, so this is not a loop you ever treat as routine. The anti-surge controller measures flow and differential pressure, works out where the machine is operating relative to the surge curve, and opens a recycle valve from discharge back to suction to keep enough flow through the machine. Three things make it unlike any other loop in the plant. It works against a control line drawn with a deliberate margin away from the surge line, so there is a safety zone rather than operating on the limit. It is intentionally asymmetric — it opens very fast and closes very slowly, because recycling too much costs energy while surging costs the machine. And the recycle has to pass through a cooler, because the gas comes back hot and recycling it uncooled drives the suction temperature up in a spiral. It is normally supplied by the machine vendor as a dedicated fast controller rather than implemented in the general DCS.`},
+    {q:'Why does a boiler drum need three-element level control?',
+     a:`Because of swell and shrink, which make the level measurement lie at exactly the wrong moment. When steam demand increases sharply, drum pressure falls, the steam bubbles within the water expand, and the level rises — at the very moment the boiler is losing water faster than ever. A single-element controller sees the level rising and closes the feedwater valve, which is precisely the opposite of what is needed, and you can lose the drum. Three-element control combines three measurements: drum level, which is what you want to control; steam flow out, used as feedforward, because if more steam is leaving then more water is needed without waiting for the level to move; and feedwater flow, which closes a fast inner flow loop that corrects immediately for any variation in feedwater pressure. Together the boiler responds to demand before the level even reacts, and stops being fooled by swell. On plants that start up often you see a mixed arrangement: single element at low load where the flow measurements are not reliable, transferring to three element above a certain load.`},
+    {q:'A heat exchanger stops heating even though the steam control valve is fully open. What do you check?',
+     a:`My first suspicion is the steam trap, because a trap failed closed floods the shell with condensate, which covers the tube surface and kills the heat transfer while every control indication still looks normal — the valve is open, the controller is demanding, and nothing is happening. So I would check the trap in service, confirm condensate is actually being discharged, and look at whether the trap is correctly sized for the real load. After that I would look at whether the condensate return line is backing up for some other reason, such as a lift the trap cannot overcome or a blocked return header. Then I would check the obvious process possibilities: steam header pressure lower than design, a fouled bundle, or process flow higher than the exchanger was designed for. The reason I start at the trap is that it is the cheapest to check and by far the most common, and there is a safety angle too — accumulated condensate in a steam system brings water hammer, which is a genuine integrity risk rather than just a performance problem.`},
+    {q:'How do you decide whether to control level on the inlet or the outlet of a vessel?',
+     a:`It comes down to which stream you actually command and which one is imposed on you by the neighbouring process. If the downstream consumption dictates the outlet flow — the vessel feeds a continuous process that takes what it needs — then the only variable left is what arrives, so you control on the inlet, and that gives you a reverse acting controller: level high, close. If instead the inlet is imposed, for instance it is the return from another unit that you do not command, then the only thing you can move is the drain, so you control on the outlet, and that is direct acting: level high, open further. The consequence worth thinking about is what happens when the loop fails, because the two arrangements fail differently — one risks overflowing the vessel and the other risks emptying it and running the downstream pump dry, and that is what drives the choice of fail-safe position on the valve and which switches you fit, an LSHH or an LSLL.`},
+  ]
+},
+{
+  id:'m23',
+  num:'23',
+  label:'Del Texto al Plano: Dibujar un P&ID',
+  navDesc:'Método de 7 pasos, enunciados resueltos y la lista de verificación',
+  title:'Del Texto al Plano: Convertir la Descripción de una Planta en un P&ID',
+  subtitle:'El ejercicio clásico de Instrumentación de Plantas, recuperado y llevado a terreno. Un método de siete pasos que se aplica siempre igual, tres enunciados resueltos de principio a fin, la lista de verificación con la que se audita lo dibujado, y los errores que cuestan puntos en un examen y dinero en una obra.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. Por Qué Este Ejercicio Enseña Tanto</h3>
+      <p>Dibujar un P&ID a partir de una descripción es, probablemente, el mejor ejercicio que existe para aprender a leerlos. Leer un plano es reconocer; dibujarlo es <strong>decidir</strong>, y decidir obliga a tener un criterio para cada elemento que pones. Cuando has tenido que preguntarte por qué va una compuerta y no una globo en ese punto concreto, ya no vuelves a mirar esa válvula igual en ningún plano.</p>
+      <p>Y no es un ejercicio académico. Es exactamente lo que haces en terreno cuando levantas un <strong>red-line</strong> durante un walkdown, cuando propones una modificación temporal para una prueba, o cuando tienes que explicarle a ingeniería que falta un drenaje. La diferencia es que en terreno nadie te da el enunciado ordenado: te lo da la planta.</p>
+      <p>El método que sigue tiene siete pasos y se aplica <strong>siempre en el mismo orden</strong>. Esa disciplina es la mitad del valor: cuando el orden es fijo, dejas de olvidarte cosas.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. Paso 1 — Inventario de Equipos y Sentido del Flujo</h3>
+      <p>Lee el enunciado entero antes de dibujar nada y haz una lista de los <strong>equipos principales</strong>: tanques, bombas, intercambiadores, recipientes, compresores, columnas. Dales su tag provisional y colócalos en la hoja de <strong>izquierda a derecha siguiendo el flujo</strong>, que es la convención universal: entra por la izquierda y sale por la derecha.</p>
+      <p>Hay dos convenciones de posición vertical que conviene respetar porque hacen el plano legible de inmediato: los equipos se dibujan a alturas relativas que sugieren la realidad —un tanque elevado arriba, una bomba abajo— y los <strong>servicios auxiliares</strong> entran por arriba o por los costados, nunca mezclados con la línea de proceso principal.</p>
+      <p>Si el enunciado menciona un equipo que recibe de otra unidad o entrega a otra, eso es un <strong>límite de batería</strong> y se dibuja como un conector de borde con la referencia de la unidad vecina. No lo dejes como una línea que se corta sin más.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Paso 2 — La Línea Principal</h3>
+      <p>Traza la línea de proceso de un extremo a otro, uniendo los equipos en el orden en que el fluido los recorre. Trazo grueso y continuo, que es lo que distingue una línea de proceso de una de servicio o de una señal.</p>
+      <p>Etiquétala con su <strong>número de línea</strong> completo: diámetro, servicio, número secuencial, clase de material y aislamiento. Aunque sea un ejercicio, ponerle etiqueta te obliga a preguntarte de qué material es y a qué presión trabaja, y eso cambia decisiones posteriores. Si en algún punto cambia la clase de material, marca el <strong>spec break</strong> ahí mismo.</p>
+      <p>Y pon las <strong>flechas de sentido de flujo</strong>. Parece un detalle menor hasta que recuerdas que media hora de discusión en una sala de reuniones puede venir de un plano donde nadie sabe hacia dónde va el fluido en un tramo de retorno.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Paso 3 — Aislamiento y Mantenimiento</h3>
+      <p>Ahora pregúntate algo que el enunciado casi nunca dice de forma explícita: <strong>¿cómo se interviene este equipo sin vaciar media planta?</strong></p>
+      <ul>
+        <li><strong>Válvulas de bloqueo a ambos lados</strong> de cada equipo que vaya a necesitar mantenimiento. Son las que después permiten materializar un aislamiento real y un LOTO. Sin ellas, el permiso de trabajo no se puede cumplir.</li>
+        <li><strong>Compuerta para aislar, globo para regular.</strong> La compuerta tiene paso recto y mínima caída de presión; la globo regula bien pero pierde presión. En succión de bomba, compuerta siempre.</li>
+        <li><strong>Bridas de desmontaje o carretes removibles</strong> donde haya que retirar físicamente un equipo.</li>
+        <li><strong>Bypass</strong> alrededor de las válvulas de control cuyo servicio no puede interrumpirse, con sus dos bloqueos. Es una decisión de diseño con consecuencias de seguridad: un bypass permite seguir operando en manual durante el mantenimiento del lazo, y también permite saltarse el control, así que no se pone por defecto.</li>
+      </ul>
+      <div class="field-alert">
+        <div class="alert-tag">Field Check</div>
+        La prueba de este paso es concreta: señala un equipo cualquiera y pregúntate si podrías escribir un permiso de trabajo para intervenirlo usando solo lo que está dibujado. Si la respuesta es que habría que vaciar el tanque o cortar la unidad, falta aislamiento.
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Paso 4 — Venteos, Drenajes y Puntos Singulares</h3>
+      <p>Recorre la línea buscando su <strong>perfil</strong>, es decir, dónde sube y dónde baja. Y aplica la regla que no tiene excepciones:</p>
+      <div class="formula-box">Venteo en todo punto alto · Drenaje en todo punto bajo</div>
+      <div class="formula-caption">Sin venteo arriba, el llenado atrapa aire y la prueba hidrostática pierde presión sin que exista ninguna fuga. Sin drenaje abajo, la línea no se puede vaciar ni secar después de probarla, y queda agua donde no debe haberla.</div>
+      <p>En este mismo paso van los elementos que un supervisor mecánico necesita ver dibujados y que se olvidan con facilidad:</p>
+      <ul>
+        <li><strong>Filtros temporales de arranque</strong> en la succión de las bombas, identificados como temporales y con criterio de retiro definido.</li>
+        <li><strong>Reducciones excéntricas</strong> en succión, con el lado plano arriba para no dejar bolsa de aire.</li>
+        <li><strong>Soportes de resorte y juntas de expansión</strong>, cuyos pasadores de transporte habrá que retirar.</li>
+        <li><strong>Puntos de toma</strong> para instrumentos, con su bloqueo propio.</li>
+      </ul>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Paso 5 — Instrumentación y Lazos</h3>
+      <p>Hasta aquí el plano es mecánico. Ahora se vuelve de control. Para cada variable que el enunciado pide controlar, decide en este orden:</p>
+      <ol>
+        <li><strong>Qué se mide y dónde exactamente.</strong> La ubicación del transmisor cambia por completo la dinámica del lazo.</li>
+        <li><strong>Qué se manipula.</strong> Aquí es donde se aplica el catálogo del módulo anterior: caudal en la descarga, temperatura sobre el fluido de servicio, nivel sobre la corriente que tú controlas.</li>
+        <li><strong>Dibuja las cuatro piezas</strong> con un mismo número de lazo y únelas con líneas segmentadas.</li>
+        <li><strong>Decide la burbuja</strong>: con línea interior si el instrumento es accesible en sala de control, sin línea si es local.</li>
+        <li><strong>Decide la falla segura</strong> de la válvula y escríbela. Si no puedes justificarla en una frase, aún no entiendes el lazo.</li>
+      </ol>
+      <p>Añade también los <strong>indicadores locales</strong> que el enunciado no pide pero que siempre se ponen: un manómetro en la descarga de cada bomba, un indicador de nivel visible en cada recipiente. Existen porque permiten verificar en terreno lo que dice la pantalla, y en una puesta en marcha son lo primero que se mira.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Paso 6 — Protecciones</h3>
+      <p>El control mantiene el proceso donde quieres. Las protecciones actúan cuando el control <strong>ya falló</strong>, y son una capa independiente. Sobre el plano:</p>
+      <ul>
+        <li><strong>PSV</strong> en todo recipiente o tramo que pueda quedar bloqueado con una fuente de presión activa, incluida la descarga de una bomba de desplazamiento positivo —ahí no es opcional, es obligatoria— y cualquier línea que pueda bloquearse llena y calentarse por el sol.</li>
+        <li><strong>Interruptores de disparo</strong> con letra duplicada: LSLL para proteger una bomba de trabajar en seco, LSHH para evitar rebose, PSHH para sobrepresión, TSHH para sobrecalentamiento.</li>
+        <li>Las líneas segmentadas de los disparos van por <strong>vía independiente</strong> del control, porque si la protección dependiera del mismo controlador que regula el proceso, un solo fallo se llevaría las dos cosas a la vez.</li>
+      </ul>
+      <p>Y la pregunta que cierra el paso: <strong>¿qué pasa si falla la energía eléctrica, el aire de instrumentos o el agua de enfriamiento?</strong> Las tres fallas de servicios son las que ordenan la elección de falla segura de todas las válvulas del plano.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Paso 7 — Verificación Cruzada</h3>
+      <p>El paso que más puntos recupera en un examen y más hallazgos evita en una obra. Recorre lo dibujado con esta lista:</p>
+      <div class="fail-table-wrap">
+        <table class="fail-table">
+          <thead><tr><th>Pregunta</th><th>Qué estás comprobando</th></tr></thead>
+          <tbody>
+            <tr><td class="symptom">¿Cada equipo se puede aislar sin parar la unidad?</td><td>Que el plano permita escribir un permiso de trabajo real.</td></tr>
+            <tr><td class="symptom">¿Todo punto alto tiene venteo y todo punto bajo drenaje?</td><td>Que la línea se pueda llenar, probar, vaciar y secar.</td></tr>
+            <tr><td class="symptom">¿Cada lazo tiene sus cuatro piezas y un único número?</td><td>Que no haya lazos incompletos ni numeración cruzada.</td></tr>
+            <tr><td class="symptom">¿Cada válvula de control tiene su falla segura escrita y justificable?</td><td>Que el plano diga qué pasa cuando se pierde el aire.</td></tr>
+            <tr><td class="symptom">¿Cada recipiente que puede bloquearse tiene alivio?</td><td>Que no quede ninguna trampa de presión sin proteger.</td></tr>
+            <tr><td class="symptom">¿Las protecciones van por vía independiente del control?</td><td>Que un solo fallo no se lleve control y seguridad a la vez.</td></tr>
+            <tr><td class="symptom">¿Las bombas tienen retención, bloqueo y caudal mínimo?</td><td>Que la bomba esté protegida de flujo inverso y de operar en vacío.</td></tr>
+            <tr><td class="symptom">¿Las líneas están etiquetadas y los spec breaks marcados?</td><td>Que se pueda comprar material y definir tramos de prueba.</td></tr>
+            <tr><td class="symptom">¿Las flechas de flujo están puestas en todos los tramos?</td><td>Que nadie tenga que adivinar hacia dónde va el fluido.</td></tr>
+            <tr><td class="symptom">¿Los límites de batería están identificados?</td><td>Que se sepa dónde empieza y termina el alcance.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Enunciado Resuelto A — Trasvase con Control de Caudal</h3>
+      <p><em>"El tanque atmosférico TK-100 alimenta por gravedad la bomba centrífuga P-100, que impulsa el producto hacia la unidad U-200. Se requiere controlar el caudal enviado, poder intervenir la bomba sin vaciar el tanque, y proteger la bomba de operar en vacío."</em></p>
+      <p><strong>Paso 1 y 2.</strong> Dos equipos, TK-100 y P-100, de izquierda a derecha. Línea de succión del fondo del tanque a la bomba, línea de descarga de la bomba al conector de borde hacia U-200.</p>
+      <p><strong>Paso 3.</strong> Compuerta en succión —bloqueo, nunca control, para no comprometer el NPSH— y compuerta en descarga. Con ambas cerradas la bomba queda aislada y se puede desmontar.</p>
+      <p><strong>Paso 4.</strong> Reducción excéntrica con lado plano arriba en la succión, filtro temporal de arranque, drenaje en el punto bajo de la succión, venteo en el punto alto de la descarga.</p>
+      <p><strong>Paso 5.</strong> Lazo de caudal: FE-101 y FT-101 en la descarga, FIC-101 en sala, FCV-101 aguas abajo de la medición. Manómetro local PI en la descarga de la bomba e indicador de nivel en el tanque.</p>
+      <p><strong>Paso 6.</strong> Retención inmediatamente a la salida de la bomba y antes de la compuerta de descarga. LSLL en el tanque que detiene P-100 por vía independiente. Si la descarga puede quedar bloqueada, PSV.</p>
+      <p><strong>Paso 7.</strong> Al verificar aparece lo que faltaba: si la FCV-101 cierra del todo, la bomba se queda sin caudal. Falta la <strong>recirculación de caudal mínimo</strong> tomada aguas arriba de la FCV y devuelta al tanque. Este es el hallazgo típico del paso 7 y la razón de que exista el paso 7.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>9. Enunciado Resuelto B — Calentamiento con Vapor</h3>
+      <p><em>"Una corriente de proceso se calienta hasta 85 °C en el intercambiador E-200 mediante vapor de baja presión. La temperatura de salida debe mantenerse constante ante variaciones del caudal de proceso."</em></p>
+      <p><strong>Equipos y líneas.</strong> E-200 con proceso por tubos entrando por la izquierda y saliendo por la derecha; vapor entrando por la carcasa desde arriba y condensado saliendo por abajo.</p>
+      <p><strong>Qué se manipula.</strong> El caudal de proceso lo marca la planta, así que lo único disponible es el <strong>caudal de vapor</strong>.</p>
+      <p><strong>El lazo.</strong> TT-201 a la <strong>salida</strong> del proceso, que es la variable que importa. TIC-201 en sala. Y como el enunciado pide estabilidad ante variaciones, se monta en <strong>cascada</strong>: TIC-201 maestro entrega el set point a FIC-202, que mide con FE-202 y FT-202 y actúa sobre FCV-202 en la línea de vapor.</p>
+      <p><strong>Falla segura.</strong> La FCV-202 es <strong>FC</strong>: una válvula que aporta calor debe cerrar al perder el aire, porque seguir calentando un equipo que nadie controla es el escenario peligroso.</p>
+      <p><strong>Lo que completa el dibujo.</strong> Trampa de vapor en la salida de condensado. PSV en la carcasa, que es el lado de alta presión. Bloqueos para poder aislar el intercambiador. Venteo en el punto alto de la carcasa para purgar incondensables, que de lo contrario se acumulan y degradan el intercambio. Y TI locales a la entrada y la salida del proceso, que son los que permiten verificar en terreno lo que muestra el DCS.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>10. Errores que Cuestan Puntos y Dinero</h3>
+      <p>Los mismos diez fallos se repiten en los exámenes y en los planos reales:</p>
+      <ol>
+        <li><strong>Válvula de control en la succión de una bomba.</strong> El error más grave y el más frecuente: hace cavitar.</li>
+        <li><strong>Olvidar venteos y drenajes.</strong> Invalida la prueba hidrostática y deja la línea sin vaciar.</li>
+        <li><strong>Lazos incompletos</strong>, con transmisor pero sin controlador, o con controlador sin elemento final dibujado.</li>
+        <li><strong>Numeración cruzada</strong>: instrumentos del mismo lazo con números distintos, o lazos distintos con el mismo número.</li>
+        <li><strong>No escribir la falla segura</strong>, que es precisamente el dato que convierte el plano en un documento de seguridad.</li>
+        <li><strong>Bomba sin retención</strong>, de modo que el flujo invierte y la hace girar al revés al detenerse.</li>
+        <li><strong>Olvidar la recirculación de caudal mínimo</strong> en una bomba con control de caudal en la descarga.</li>
+        <li><strong>Protecciones compartiendo vía con el control</strong>, lo que anula la independencia que les da sentido.</li>
+        <li><strong>Reducción concéntrica en succión</strong>, que deja una bolsa de aire justo antes del impulsor.</li>
+        <li><strong>Equipo sin posibilidad de aislamiento</strong>, que convierte cualquier mantenimiento en una parada de unidad.</li>
+      </ol>
+      <div class="field-alert">
+        <div class="alert-tag">Regla de oro</div>
+        Si solo te quedara tiempo para una comprobación, haz esta: recorre cada bomba del plano y confirma que tiene bloqueo en succión, reducción excéntrica, retención en descarga, bloqueo en descarga, manómetro y una ruta garantizada de caudal mínimo. Las bombas concentran la mayor parte de los errores, y además son los equipos que más fallan en una puesta en marcha.
+      </div>
+    </div>
+  `,
+  failures:[
+    {symptom:'La hidrostática de una línea recién construida no mantiene presión y no hay fuga visible', cause:'Falta de venteo en un punto alto: el aire atrapado se comprime y la presión cae sin pérdida de fluido', fix:'Revisar el perfil de la línea en el plano, confirmar venteo accesible en cada punto alto, ventear por completo y reiniciar el periodo de retención'},
+    {symptom:'Una bomba nueva cavita desde la primera puesta en marcha pese a tener NPSH de diseño suficiente', cause:'Elemento de regulación instalado en la succión, o reducción concéntrica que deja bolsa de aire antes del impulsor', fix:'Trasladar toda regulación a la descarga, dejar solo bloqueo de compuerta en succión y sustituir la reducción por una excéntrica con el lado plano arriba'},
+    {symptom:'Para intervenir un intercambiador hay que vaciar y detener la unidad completa', cause:'El diseño no previó válvulas de bloqueo a ambos lados ni bridas de desmontaje', fix:'Incorporar bloqueos y puntos de desconexión en el diseño; en una instalación existente, levantarlo como modificación porque impide cumplir el permiso de trabajo'},
+    {symptom:'Al cerrar completamente la válvula de control de descarga, la bomba se calienta y vibra', cause:'Falta de línea de recirculación de caudal mínimo, o toma de la recirculación aguas abajo de la válvula de control', fix:'Añadir la recirculación tomada aguas arriba de la válvula de control, con retorno al tanque de origen y no a la succión'},
+    {symptom:'Al detenerse la bomba el flujo se invierte y el eje gira en sentido contrario', cause:'Ausencia de válvula de retención en la descarga', fix:'Instalar retención lo más cerca posible de la descarga de la bomba y antes de la válvula de bloqueo'},
+    {symptom:'Un tramo de línea bloqueado lleno de líquido revienta una junta al calentarse por el sol', cause:'Expansión térmica en un volumen bloqueado sin dispositivo de alivio', fix:'Identificar en el plano todos los tramos que puedan quedar bloqueados llenos y dotarlos de alivio térmico'},
+    {symptom:'Un fallo del controlador deja simultáneamente sin control y sin protección a un recipiente', cause:'El enclavamiento se implementó compartiendo la misma vía, señal o toma que el lazo de control', fix:'Separar la protección en una vía independiente, con su propio sensor y su propia ruta hasta el elemento final'},
+    {symptom:'Durante la puesta en marcha no se puede verificar en terreno lo que indica el DCS', cause:'El diseño omitió indicadores locales de presión y nivel por considerarlos redundantes', fix:'Incorporar manómetro en la descarga de cada bomba e indicador de nivel en cada recipiente: son el contraste independiente que exige cualquier puesta en marcha'},
+    {symptom:'Un instrumento aparece en el plano pero no tiene ninguna forma de aislarse para calibrarlo', cause:'Toma de instrumento dibujada sin su válvula de bloqueo propia', fix:'Dotar cada toma de instrumento de bloqueo, y en servicios que lo requieran de su conjunto de válvulas de manifold'},
+    {symptom:'Dos tramos de distinta clase de material se probaron juntos a la presión del más exigente', cause:'Spec break no identificado en el plano al definir los límites del tramo de prueba', fix:'Marcar los spec breaks sobre el plano y hacer coincidir con ellos los límites de cada paquete de prueba de presión'},
+  ],
+  slang:[
+    {term:'Line sizing and line number', translation:'<b>Dimensionado y número de línea</b> — diámetro, servicio, secuencial, clase y aislamiento en una sola etiqueta.'},
+    {term:'Block valve', translation:'<b>Válvula de bloqueo</b> — la que aísla; se opera abierta o cerrada, nunca a media apertura.'},
+    {term:'Break flange / Spool piece', translation:'<b>Brida de desmontaje / carrete</b> — el punto por donde se retira físicamente un equipo.'},
+    {term:'Bypass', translation:'<b>Derivación</b> — línea paralela que permite seguir operando mientras se interviene una válvula de control.'},
+    {term:'Vent and drain', translation:'<b>Venteo y drenaje</b> — arriba y abajo respectivamente; sin ellos la línea no se puede probar ni vaciar.'},
+    {term:'Eccentric reducer, flat side up', translation:'<b>Reducción excéntrica, lado plano arriba</b> — evita la bolsa de aire en la succión de una bomba.'},
+    {term:'Thermal relief', translation:'<b>Alivio térmico</b> — pequeña PSV para un tramo bloqueado que puede calentarse y dilatar.'},
+    {term:'Positive displacement pump', translation:'<b>Bomba de desplazamiento positivo</b> — nunca se bloquea su descarga: la PSV es obligatoria.'},
+    {term:'Battery limit / Tie-in point', translation:'<b>Límite de batería / punto de conexión</b> — donde tu alcance se encuentra con el de otro.'},
+    {term:'Utility', translation:'<b>Servicio auxiliar</b> — vapor, aire, nitrógeno, agua de enfriamiento; se dibujan aparte de la línea principal.'},
+  ],
+  qa:[
+    {q:'Walk me through how you would turn a written plant description into a P&ID.',
+     a:`I use the same seven steps every time, because a fixed order is what stops you forgetting things. First I read the whole description and list the major equipment, then lay it out left to right following the flow, which is the universal convention. Second I draw the main process line joining the equipment in the order the fluid passes through, label it with its full line number and put the flow arrows on. Third I ask how each piece of equipment gets isolated for maintenance, which means block valves either side, break flanges where something has to come out, and bypasses only where the service genuinely cannot be interrupted. Fourth I walk the line profile and put a vent at every high point and a drain at every low point, along with the things that are easy to forget — temporary strainers, eccentric reducers, spring supports. Fifth comes the instrumentation: for each variable, what is measured and exactly where, what gets manipulated, the four loop elements sharing one loop number, and the fail-safe position written down. Sixth, the protections, which are a separate layer from the control and must run on an independent path. And seventh, a cross-check against a fixed list, which is where most of the real findings appear.`},
+    {q:'What does your final cross-check look like?',
+     a:`It is a fixed list of about ten questions and I run it in the same order. Can every piece of equipment be isolated without shutting the unit — which is really asking whether you could write a work permit using only what is drawn. Does every high point have a vent and every low point a drain. Does every loop have all four elements and a single consistent number. Does every control valve have its fail-safe written and justifiable in one sentence. Does every vessel or trapped section that can be blocked in have relief, including thermal relief on a line that can sit full in the sun. Do the protections run independently from the control. Does every pump have a check valve, block valves and a guaranteed minimum flow path. Are the lines labelled and the spec breaks marked. Are the flow arrows there. And are the battery limits identified. If I only had time for one of those I would walk every pump, because pumps concentrate most of the errors and they are also what fails first during start-up.`},
+    {q:'Why is it a serious error to put a control valve on a pump suction?',
+     a:`Because throttling the suction takes available pressure away from the liquid immediately before it enters the impeller, and the moment NPSH available falls below NPSH required the pump cavitates. Cavitation is not a performance nuisance — vapour bubbles collapse against the impeller and erode it, the pump loses head and flow, it sounds like gravel, and the vibration damages seals and bearings. So on the suction side you only ever fit a block valve, and specifically a gate valve, because its straight-through bore has minimal pressure drop and every tenth of a metre of head you do not lose there is NPSH margin you keep. All regulation goes on the discharge. I would treat this as a design finding worth raising immediately if I saw it on a drawing, because it is cheap to fix on paper and very expensive to discover during commissioning.`},
+    {q:'A description asks for flow control on a pump discharge. What else must you add that the description does not mention?',
+     a:`A minimum flow recirculation line, and it is the single most common omission. If the control valve closes right down, the pump is left with almost no flow through it, and a centrifugal pump in that condition converts nearly all the motor power into heat inside the casing, recirculates internally, goes out of radial balance and can flash and erode the impeller. So I add a recirculation line taken off upstream of the control valve, so it still exists when that valve is fully shut, returning to the source tank rather than to the pump suction, because recycling straight to suction sends hot liquid round and round until vapour pressure rises and the pump cavitates. Beyond that I would also add what the description never asks for but is always fitted: a check valve right at the discharge, block valves both sides for isolation, a local pressure gauge on the discharge, an eccentric reducer flat side up on the suction, a temporary start-up strainer, and a drain at the suction low point.`},
+    {q:'How do you decide the fail-safe position for each valve on a drawing you are producing?',
+     a:`I ask one question for each valve: what happens if it stays in that position forever with nobody watching. A valve that adds energy, fuel or reactant goes fail closed, because continuing to heat or feed an unattended plant is the dangerous outcome — steam to an exchanger, gas to a burner, feed to an exothermic reactor. A valve that removes energy or relieves goes fail open, because open is the conservative state — cooling water, recirculation, flare. Then I sanity-check the whole drawing against the three utility failures: loss of power, loss of instrument air, loss of cooling water. Walking the plant through each of those three scenarios tells you whether the set of fail positions you chose actually leaves the unit in a safe state as a whole, which is a different question from whether each valve individually makes sense. And I write the position on the drawing, because a fail-safe that exists only in the designer's head is not a safety feature.`},
+    {q:'Where do protections go on the drawing, and why not route them through the control system?',
+     a:`They go on an independent path, with their own sensor and their own route to the final element, and on the drawing you see that as a separate dashed line that does not pass through the control loop. The reason is single point of failure. If the trip used the same transmitter, the same signal path and the same controller as the regulating loop, then one failure would take out both the control and the protection simultaneously, which is precisely the moment you need the protection to work. That is the principle behind keeping the safety instrumented system separate from the basic process control system — separate sensors, separate logic solver, separate final elements where the risk justifies it. On a drawing you recognise the protection instruments by the doubled letter, LSLL or PSHH, where the repeated letter means a trip rather than an alarm, and a single H or L is just an alarm.`},
+  ]
 }
 ];
 
@@ -4144,6 +4719,92 @@ m20:{
     {q:'¿Cómo escribes un bloqueo en el parte diario para que efectivamente se resuelva?',
      a:'Un bloqueo escrito como "esperando ingeniería" no consigue absolutamente nada: no tiene responsable, ni impacto, ni acción solicitada, así que nadie puede hacer nada con él. El mismo bloqueo escrito como <b>"falta la revisión C del isométrico 1204 para soldar las uniones 14 a 18, solicitada el martes a Juan Pérez, mantiene detenidos a cuatro soldadores desde el jueves y empuja la entrega del subsistema tres días"</b> sí consigue una decisión, porque nombra el documento, la persona, la fecha, cuánta gente está parada y el impacto en días sobre la ruta crítica. Y el principio que sostiene todo el reporte: <b>nunca informo avance que no pueda sostener con evidencia</b>. Si reporto ochenta por ciento y una verificación conjunta encuentra sesenta, todo lo que diga después queda en duda, incluidas mis advertencias de seguridad.',
      check:['Contrastar el bloqueo genérico con el específico','Nombrar los cinco elementos: documento, responsable, fecha, gente detenida, impacto','Cerrar con el principio de credibilidad del reporte']}
+  ]
+},
+
+m21:{
+  prereq:'Módulo 05 para la simbología ISA 5.1 y Módulo 07 para el lazo 4-20 mA. El Taller de P&ID es la práctica de este módulo.',
+  objectives:[
+    'Nombrar los cuatro elementos de cualquier lazo sobre un plano, en orden.',
+    'Deducir si un controlador debe ser de acción directa o inversa, sin memorizar.',
+    'Elegir y verificar la posición de falla segura de una válvula.',
+    'Reconocer qué síntoma produce cada término del PID mal ajustado.',
+    'Identificar cascada, rango partido, selector y relación en un P&ID.',
+    'Saber qué se prueba de un lazo y en qué orden durante el comisionamiento.'
+  ],
+  quick:'Todo lazo son <b>cuatro piezas en el mismo orden</b>: elemento primario, transmisor, controlador y elemento final — mide, transmite, decide, actúa. El <b>número de lazo</b> es lo que los agrupa, y una letra duplicada (HH o LL) significa <b>disparo</b>, no alarma. La acción del controlador se deduce preguntando si al abrir la válvula la variable sube o baja, y se puede invertir también por el lado de la válvula. La <b>falla segura</b> se elige preguntando qué pasa si queda así para siempre, y se verifica cortando el aire. Y un loop check forzando el valor en el DCS no verifica nada.',
+  analogy:'Un lazo de control es <b>la ducha de tu casa</b>. Tu piel es el elemento primario, los nervios son el transmisor, tu cerebro es el controlador con un set point que llamas "agua rica", y tu mano sobre la llave es el elemento final. Y ahí ves todo de golpe: la <b>acción inversa</b> es obvia —si el agua sale muy caliente, cierras—; el <b>retardo</b> entre que giras la llave y notas el cambio es lo que te hace pasarte y tener que corregir al otro lado, que es exactamente una oscilación por ganancia alta; y la <b>cascada</b> aparece cuando alguien abre un grifo en la cocina: si solo reaccionas a lo que sientes en la piel, llegas tarde y te quemas, pero si alguien te avisa "¡abrieron abajo!", corriges antes de sentirlo.',
+  feynman:[
+    {q:'Te ponen un P&ID delante y te dicen: explícame este lazo. ¿Qué haces, paso a paso?',
+     a:'Aplico siempre los mismos cinco pasos. <b>Uno</b>, localizo el número de lazo y marco todas las burbujas que lo comparten; ya tengo el lazo acotado. <b>Dos</b>, busco el <b>elemento final</b>, que es la única burbuja cuya línea segmentada termina en una válvula con actuador dibujado: eso me dice qué <b>manipula</b> el lazo. <b>Tres</b>, busco el elemento primario y el transmisor, que me dicen qué mide y —muy importante— <b>dónde</b>, porque un transmisor a la entrada y uno a la salida dan lazos de comportamiento completamente distinto. <b>Cuatro</b>, miro de dónde recibe el set point el controlador: si viene de otro controlador, es una cascada y lo que tengo delante es el esclavo. <b>Cinco</b>, leo la falla segura de la válvula y me pregunto si cuadra con lo que acabo de entender; si no cuadra, o entendí mal o el plano tiene un error. Y lo cierro en una frase: "el lazo 301 mide temperatura a la salida, manda sobre el caudal de vapor en cascada, y la válvula de vapor cierra ante falla".',
+     check:['Los cinco pasos en orden','Empezar por el elemento final y explicar por qué','Señalar que la ubicación del transmisor importa','Detectar la cascada por el origen del set point','Terminar con una frase que resuma el lazo']},
+    {q:'Deduce la acción del controlador en tres casos distintos, sin memorizar nada.',
+     a:'Me hago siempre dos preguntas. Primero: <b>si abro más la válvula, ¿la variable sube o baja?</b> Segundo: <b>si la variable está por encima del set point, ¿tengo que abrir o cerrar?</b> <b>Calentador con vapor</b>: abrir sube la temperatura; si está alta, cierro; medición sube, salida baja, <b>acción inversa</b>. <b>Nivel controlado por la salida</b>: abrir baja el nivel; si el nivel está alto, abro más; medición sube, salida sube, <b>acción directa</b>. <b>El mismo tanque pero controlado por la entrada</b>: abrir sube el nivel; si está alto, cierro; vuelve a ser <b>inversa</b>. Y añado la trampa que casi nadie menciona: la dirección se puede invertir una segunda vez por el lado de la <b>válvula</b>, porque una "aire para abrir" y una "aire para cerrar" responden al revés ante la misma señal. Por eso cambiar una FC por una FO sin tocar nada más deja el lazo descontrolado aunque todo parezca idéntico.',
+     check:['Las dos preguntas del método','Los tres casos resueltos correctamente','Nombrar la inversión por acción de la válvula','Dar la consecuencia práctica del cambio FC a FO']},
+    {q:'Una válvula de control se va al extremo y se queda ahí al pasar a automático. ¿Qué miras primero y por qué no es sintonía?',
+     a:'Miro la <b>acción del controlador</b> antes de tocar un solo parámetro, porque el síntoma es característico y distingue las dos familias de problema. Un lazo mal sintonizado <b>oscila</b>: caza alrededor del set point, se pasa, vuelve. Un lazo con la acción invertida <b>no oscila en absoluto</b>: se va a un límite y se queda, porque cada corrección que hace aleja la variable todavía más de donde quiere llegar. Así que deduzco la acción correcta desde el proceso y la válvula, confirmo cómo está configurado el controlador, y pregunto si alguien cambió recientemente la válvula, el posicionador o el actuador. Solo cuando la dirección está bien miro la sintonía, y ahí el primer diagnóstico es gratis: pongo el lazo en <b>manual</b>; si la oscilación se detiene, el problema vive dentro del lazo, y si continúa, viene del proceso o de otro lazo que está perturbando.',
+     check:['Distinguir el síntoma de acción invertida del de mala sintonía','Revisar la acción antes que la sintonía','Preguntar por cambios recientes de válvula o posicionador','Nombrar la prueba de pasar a manual y qué significa cada resultado']},
+    {q:'¿Cómo eliges la falla segura de una válvula y cómo la compruebas?',
+     a:'La elijo con una sola pregunta: <b>¿qué pasa si esta válvula se queda así para siempre, sin nadie mirando?</b> De ahí salen dos patrones. Una válvula que <b>aporta energía, combustible o reactivo</b> va casi siempre <b>FC</b> —vapor a un intercambiador, gas a un quemador, alimentación a un reactor exotérmico— porque dejarla abierta significa seguir calentando o alimentando una planta que ya nadie controla. Una válvula que <b>retira energía o alivia</b> va normalmente <b>FO</b> —agua de enfriamiento, recirculación, descarga a antorcha— porque abierta es el estado conservador. Comprobarlo es casi vergonzosamente fácil, y por eso no hay excusa para saltárselo: se <b>corta el aire de instrumentos</b> y se mira a dónde va. Tiene que coincidir con el plano. Si no coincide es un hallazgo serio, porque significa que el resorte o el actuador están montados al revés del diseño, y ese error permanece invisible hasta el día en que hay una falla de verdad.',
+     check:['La pregunta que ordena la decisión','Los dos patrones: aporta energía vs. retira energía','La prueba de cortar el aire','Explicar por qué un desajuste ahí es grave y no cosmético']},
+    {q:'¿Qué es una cascada, por qué se usa y en qué orden se sintoniza?',
+     a:'La salida de un controlador, en vez de ir a una válvula, se convierte en el <b>set point de otro controlador</b>: el primero es el maestro y el segundo el esclavo. Se usa porque <b>rechaza perturbaciones mucho más rápido</b>. En un intercambiador, la temperatura es lenta: si cae la presión del cabezal de vapor, el TIC no se entera hasta que el producto ya salió frío, minutos después. El lazo de caudal es rápido, ve caer el flujo en segundos y abre la válvula antes de que la temperatura se mueva. No controla mejor en régimen permanente: lo que compra es <b>velocidad ante perturbaciones</b>, y tiene sentido cuando el lazo interno responde al menos tres o cuatro veces más rápido que el externo. La sintonía tiene un orden que no se negocia: maestro en manual, se sintoniza el <b>esclavo</b> hasta que responda limpio, y solo entonces el maestro. Al revés no converge nunca, porque estarías sintonizando contra un blanco móvil. En el plano la reconoces porque la línea segmentada sale de un controlador y <b>entra a otro controlador</b>.',
+     check:['Definir maestro y esclavo por el set point','Explicar el argumento de velocidad, no de precisión','Dar la condición de los 3 o 4 a 1','El orden de sintonía y por qué','Cómo se identifica en el plano']}
+  ]
+},
+
+m22:{
+  prereq:'Módulo 21 (Lazos de Control) es la base conceptual. Módulos 01 y 03 para bombas y compresores.',
+  objectives:[
+    'Decidir qué variable se manipula en cada tipo de lazo y justificarlo.',
+    'Explicar por qué un lazo de nivel se sintoniza lento y uno de caudal rápido.',
+    'Dimensionar conceptualmente una protección de caudal mínimo de bomba.',
+    'Explicar el surge de un compresor y las tres rarezas de su lazo anti-surge.',
+    'Explicar el hinchamiento de una caldera y el control a tres elementos.',
+    'Reconocer qué se verifica en terreno de cada uno de estos lazos.'
+  ],
+  quick:'La pregunta que ordena todo es <b>qué se manipula</b>. Caudal: válvula en la <b>descarga</b>, nunca en succión. Nivel de tanque: la corriente que tú controlas, y se sintoniza <b>lento</b> porque el tanque está para absorber variaciones. Temperatura de intercambiador: el caudal del <b>fluido de servicio</b>. Bomba a bajo caudal: <b>recirculación mínima</b> al tanque, nunca a la succión. Compresor: <b>anti-surge</b>, que abre rápido y cierra lento, con enfriador. Y caldera: <b>tres elementos</b>, porque el hinchamiento hace que el nivel suba justo cuando falta agua.',
+  analogy:'Piensa en los ocho lazos como <b>ocho formas distintas de conducir</b>. El de caudal es ir por autopista: respondes al instante y corriges poco a poco. El de nivel de un tanque pulmón es conducir con una taza de café llena en el posavasos: el objetivo no es la precisión, es la <b>suavidad</b>, porque cada frenazo tuyo se lo pasas al de atrás. El anti-surge de un compresor es el ABS: actúa solo, actúa <b>rapidísimo</b>, y prefiere mil veces equivocarse de más que de menos. Y el de la caldera a tres elementos es mirar por el retrovisor y no solo al parabrisas: lo que te dice el nivel en ese instante no basta, necesitas saber también cuánto vapor se está yendo.',
+  feynman:[
+    {q:'¿Por qué un lazo de nivel de tanque pulmón se sintoniza lento, si lo normal es querer que un lazo responda rápido?',
+     a:'Por dos razones, y la segunda es la que de verdad importa. La primera es que un tanque es un <b>integrador</b>: si entra más de lo que sale, el nivel sube indefinidamente y no se estabiliza solo en ningún valor, a diferencia de un caudal o una presión que sí tienen un punto de equilibrio natural. La segunda, y la decisiva, es <b>para qué existe el tanque</b>: existe para absorber variación. Si sintonizo el nivel agresivo, le paso cada perturbación de caudal de entrada directamente al proceso de aguas abajo, y en una planta con tanques en serie eso se amplifica de recipiente en recipiente hasta que la unidad entera oscila. Así que en un pulmón el objetivo deliberado <b>no</b> es mantener el nivel exacto, es dejarlo flotar dentro de una banda y entregar un caudal de salida suave. Lo sintonizaría distinto en un recipiente donde el nivel sí es crítico —por ejemplo uno que alimenta una bomba con poco margen de NPSH— pero esa sería una decisión consciente, no el ajuste por defecto.',
+     check:['Explicar qué es un proceso integrador','Dar el argumento de la función del tanque','Describir la amplificación en cadena','Reconocer cuándo sí se sintoniza apretado']},
+    {q:'Explica la protección de caudal mínimo de una bomba, incluyendo a dónde va el retorno y por qué.',
+     a:'Una bomba centrífuga muy por debajo de su caudal de diseño no está simplemente haciendo menos trabajo: se está dañando. Casi toda la potencia del motor acaba como <b>calor dentro de la carcasa</b> porque no hay caudal que se lo lleve; aparece recirculación interna; el empuje radial se desequilibra y carga rodamientos y genera vibración; y el líquido puede llegar a evaporarse y erosionar el impulsor. El fabricante especifica un <b>caudal mínimo continuo</b> y no es negociable. La solución es una recirculación tomada <b>aguas arriba de la válvula de control</b>, para que siga existiendo cuando esa válvula cierre del todo. Puede ser continua con orificio de restricción fijo —simple pero desperdicia energía siempre— o controlada con una válvula que abre solo cuando el caudal principal baja del mínimo, que es lo habitual en bombas grandes. Y el detalle que más se falla: el retorno va <b>al tanque</b>, no a la succión. Recircular directo a la succión devuelve líquido caliente una y otra vez, la temperatura sube en cada vuelta, sube la presión de vapor, y terminas haciendo cavitar la bomba que querías proteger.',
+     check:['Los cuatro daños del bajo caudal','La toma aguas arriba de la válvula de control','Continua con orificio vs. controlada con válvula','El retorno al tanque y el porqué térmico']},
+    {q:'¿Qué es el surge de un compresor y qué hace distinto a su lazo de protección?',
+     a:'Por debajo de cierto caudal para una relación de compresión dada, el flujo dentro de un compresor centrífugo <b>se invierte violentamente</b>, varias veces por segundo. Produce sacudidas, ruido severo, empuje axial sobre los cojinetes y daño que puede ser catastrófico en segundos. El lazo anti-surge mide caudal y presión diferencial, calcula dónde está operando la máquina respecto a la curva de surge, y abre una <b>válvula de recirculación</b> de descarga a succión para mantener caudal suficiente. Tiene tres rarezas que no comparte con ningún otro lazo de la planta. Trabaja contra una <b>línea de control trazada con margen</b> respecto a la de surge, no sobre la de surge misma, de modo que hay una zona de seguridad. Es deliberadamente <b>asimétrico</b>: abre muy rápido y cierra muy despacio, porque recircular de más cuesta energía y entrar en surge cuesta la máquina. Y la recirculación pasa obligatoriamente por un <b>enfriador</b>, porque el gas vuelve caliente y recircularlo sin enfriar dispara la temperatura de succión en espiral. Normalmente lo suministra el fabricante como un sistema dedicado con su propio controlador rápido, en vez de programarlo en el DCS general.',
+     check:['Describir el fenómeno físico, no solo el nombre','La línea de control con margen','La asimetría abre rápido / cierra lento y su justificación','El enfriador en la recirculación','Que suele ser un sistema del fabricante']},
+    {q:'¿Por qué una caldera necesita control de nivel a tres elementos?',
+     a:'Por el <b>hinchamiento</b>, que hace que la medición mienta justo en el peor momento. Cuando sube bruscamente la demanda de vapor, la presión del domo cae, las burbujas de vapor dentro del agua se expanden, y el nivel <b>sube</b> — precisamente cuando la caldera está perdiendo agua más rápido que nunca. Un controlador de un solo elemento ve subir el nivel y <b>cierra</b> el agua de alimentación, que es exactamente lo contrario de lo que hace falta, y puedes perder el domo. Al revés pasa lo mismo: al bajar la demanda el nivel aparenta caer y el controlador mete agua de más. El control a tres elementos combina <b>nivel del domo</b>, que es lo que se quiere controlar; <b>caudal de vapor</b> que sale, usado como anticipación, porque si sale más vapor hace falta más agua sin esperar a que el nivel se mueva; y <b>caudal de agua de alimentación</b>, que cierra un lazo rápido interno y corrige al instante cualquier variación de la presión de alimentación. Así la caldera responde a la demanda antes de que el nivel reaccione. En plantas con arranques frecuentes se usa un arreglo mixto: un elemento a baja carga, donde las mediciones de caudal no son fiables, y transferencia a tres elementos al superar cierta carga.',
+     check:['Explicar el hinchamiento y por qué es contraintuitivo','Qué hace mal el control de un elemento','Los tres elementos y la función de cada uno','Mencionar la transferencia a baja carga']}
+  ]
+},
+
+m23:{
+  prereq:'Módulos 05, 21 y 22. Este módulo los pone a trabajar juntos. El Taller de P&ID tiene el ejercicio guiado.',
+  objectives:[
+    'Aplicar un método fijo de siete pasos para dibujar un P&ID desde una descripción.',
+    'Decidir aislamiento y mantenimiento antes de pensar en instrumentación.',
+    'Colocar venteos, drenajes y accesorios de línea sin olvidar ninguno.',
+    'Auditar un plano propio o ajeno con una lista de verificación cerrada.',
+    'Reconocer los diez errores que se repiten en exámenes y en planos reales.'
+  ],
+  quick:'El método son <b>siete pasos en orden fijo</b>: equipos y sentido del flujo, línea principal etiquetada, aislamiento para mantenimiento, venteos y drenajes, instrumentación y lazos, protecciones, y <b>verificación cruzada</b>. El orden fijo es lo que impide olvidarse cosas. Reglas que no fallan: <b>venteo arriba, drenaje abajo</b>; en succión solo bloqueo de compuerta; reducción excéntrica con lado plano arriba; retención pegada a la descarga de la bomba; y falla segura escrita en toda válvula de control. Y el paso 7 es el que más hallazgos produce.',
+  analogy:'Dibujar un P&ID es como <b>escribir la receta de un plato que alguien más va a cocinar, en una cocina que todavía no existe</b>. No basta con listar los ingredientes y el orden: tienes que decir con qué se va a sacar la olla del fuego, por dónde se vacía el agua, qué pasa si se corta el gas a mitad, y cómo se limpia todo después. Los ingredientes son los equipos y casi nadie se los olvida. Lo que se olvida siempre es <b>el mango de la olla y el desagüe</b> — que en un plano son las válvulas de bloqueo y los drenajes.',
+  feynman:[
+    {q:'Te dan una descripción escrita de una planta y te piden el P&ID. Describe tu método completo.',
+     a:'Siempre los mismos siete pasos, porque un orden fijo es lo que impide olvidarse cosas. <b>Uno</b>, leo el enunciado entero y hago el inventario de equipos principales, colocándolos de izquierda a derecha siguiendo el flujo. <b>Dos</b>, trazo la línea de proceso uniendo los equipos en el orden del fluido, la etiqueto con su número de línea completo y pongo las flechas de sentido. <b>Tres</b>, me pregunto cómo se interviene cada equipo sin vaciar media planta: bloqueos a ambos lados, bridas de desmontaje donde algo tenga que salir, y bypass solo donde el servicio realmente no pueda interrumpirse. <b>Cuatro</b>, recorro el perfil de la línea y pongo venteo en todo punto alto y drenaje en todo punto bajo, junto con lo que siempre se olvida: filtros temporales, reducciones excéntricas, soportes de resorte. <b>Cinco</b>, la instrumentación: qué se mide y dónde exactamente, qué se manipula, las cuatro piezas del lazo con un único número, y la falla segura escrita. <b>Seis</b>, las protecciones, que son una capa aparte y van por vía independiente. Y <b>siete</b>, la verificación cruzada contra una lista cerrada, que es donde aparecen casi todos los hallazgos de verdad.',
+     check:['Los siete pasos en orden','Justificar por qué el orden es fijo','Separar el paso mecánico del de control','Reconocer que el paso 7 es el que más aporta']},
+    {q:'Recita tu lista de verificación final y di cuál harías si solo te quedara tiempo para una.',
+     a:'Son unas diez preguntas y las paso siempre en el mismo orden. ¿Se puede aislar cada equipo sin parar la unidad — es decir, podría escribir un permiso de trabajo usando solo lo dibujado? ¿Tiene venteo todo punto alto y drenaje todo punto bajo? ¿Tiene cada lazo sus cuatro piezas y un único número consistente? ¿Tiene cada válvula de control su falla segura escrita y justificable en una frase? ¿Tiene alivio todo recipiente o tramo que pueda quedar bloqueado, incluido el alivio térmico de una línea que pueda quedar llena al sol? ¿Van las protecciones por vía independiente del control? ¿Tiene cada bomba retención, bloqueos y una ruta garantizada de caudal mínimo? ¿Están las líneas etiquetadas y los spec breaks marcados? ¿Están las flechas de flujo? ¿Están identificados los límites de batería? Si solo me quedara tiempo para una, <b>recorrería todas las bombas</b>, porque concentran la mayoría de los errores y además son lo que primero falla en una puesta en marcha.',
+     check:['Al menos siete de las diez preguntas','La formulación del permiso de trabajo como prueba del aislamiento','Mencionar el alivio térmico','Elegir las bombas y justificar por qué']},
+    {q:'Un enunciado pide control de caudal en la descarga de una bomba. ¿Qué agregas que el enunciado no menciona?',
+     a:'Lo primero y más importante, una <b>recirculación de caudal mínimo</b>, que es la omisión más frecuente de todas. Si la válvula de control cierra del todo, la bomba se queda prácticamente sin caudal, y en esa condición convierte casi toda la potencia del motor en calor dentro de la carcasa, recircula internamente, se desequilibra radialmente y puede llegar a evaporar el líquido y erosionar el impulsor. Así que añado la línea tomada <b>aguas arriba</b> de la válvula de control, para que siga existiendo cuando esa válvula esté cerrada, y con retorno <b>al tanque</b> y no a la succión. Más allá de eso agrego todo lo que ningún enunciado pide pero siempre se instala: retención pegada a la descarga, bloqueos a ambos lados para aislar, manómetro local en la descarga, reducción excéntrica con lado plano arriba en la succión, filtro temporal de arranque, y drenaje en el punto bajo de la succión.',
+     check:['Identificar la recirculación como la omisión principal','Explicar el daño del bajo caudal','Toma aguas arriba y retorno al tanque','Listar al menos cuatro elementos adicionales que nunca se piden']},
+    {q:'Nombra los errores que más se repiten al dibujar un P&ID y por qué cada uno importa.',
+     a:'Los que veo una y otra vez: <b>válvula de control en la succión de una bomba</b>, que es el más grave porque hace cavitar y destruye el impulsor. <b>Olvidar venteos y drenajes</b>, que invalida la prueba hidrostática y deja la línea sin poder vaciar. <b>Lazos incompletos</b>, con transmisor pero sin elemento final dibujado. <b>Numeración cruzada</b> entre instrumentos del mismo lazo. <b>No escribir la falla segura</b>, que es justamente el dato que convierte el plano en un documento de seguridad. <b>Bomba sin retención</b>, que la hace girar al revés al parar. <b>Olvidar el caudal mínimo</b>. <b>Protecciones compartiendo vía con el control</b>, lo que anula la independencia que les da sentido, porque un solo fallo se lleva las dos. <b>Reducción concéntrica en succión</b>, que deja bolsa de aire antes del impulsor. Y <b>equipo sin posibilidad de aislamiento</b>, que convierte cualquier mantenimiento en una parada de unidad y hace imposible escribir un permiso de trabajo decente.',
+     check:['Al menos siete errores','Dar la consecuencia de cada uno, no solo el nombre','Identificar cuál es el más grave y por qué','Conectar el aislamiento con el permiso de trabajo']}
   ]
 }
 
@@ -4707,6 +5368,7 @@ function defaultStore(){
     leitner: {},     // { término: {box:1..5, due:'YYYY-MM-DD', seen, ok} }
     oral: { count:0, byModule:{} },
     cases: {},       // { caseId: {done:true, score, total, date} }
+    lab: {},         // { labId: {done:true, score, total, date} } — Taller de P&ID
     feynman: {},     // { moduleId: texto escrito por el usuario }
     audio: { completedDays:[], lastListenDate:null, streak:0, rate:1, lastDay:0, lastTrack:0 },
     history: [],     // historial de quiz
@@ -4744,6 +5406,8 @@ function loadStore(){
 }
 
 let ACA = loadStore();
+/* Red de seguridad para almacenes guardados antes de que existiera el Taller. */
+if(!ACA.lab) ACA.lab = {};
 
 let saveTimer = null;
 function saveStore(immediate){
@@ -4988,7 +5652,8 @@ function resumeLabel(){
     home:'Inicio', vocab:'Vocabulario Global', phrases:'Frases y Conversaciones',
     quizgen:'Quiz de Campo General', interview:'Entrevistas STAR', simglobal:'Simulador Oral Global',
     vba:'Exportador VBA', audio:'Escucha Diaria', cases:'Casos de Campo',
-    calc:'Calculadoras de Campo', search:'Buscador Global', errors:'Repasar mis Errores', plan:'Plan de Estudio'
+    calc:'Calculadoras de Campo', search:'Buscador Global', errors:'Repasar mis Errores', plan:'Plan de Estudio',
+    pidlab:'Taller de P&ID'
   };
   if(nav.view === 'module'){
     const m = MODULES.find(x=>x.id === nav.moduleId) || MODULES[0];
@@ -5011,6 +5676,7 @@ function renderSidebar(){
   const nav = document.getElementById('navList');
   const dueCount = leitnerDueTerms().length;
   const errCount = ACA.wrongBank.length;
+  const labsDone = PID_LAB.filter(function(l){ return ACA.lab[l.id]; }).length;
 
   let html = '<div class="nav-group-label">Ruta de Aprendizaje</div>';
   html += navItemHtml({label:'Inicio & Progreso', desc:'Resumen, continuidad y respaldo', num:'—'}, state.view==='home', false, "selectView('home')");
@@ -5027,6 +5693,11 @@ function renderSidebar(){
 
   html += '<div class="nav-group-label">Práctica Aplicada</div>';
   html += navItemHtml({label:'Casos de Campo', desc:'Escenarios con decisiones y consecuencias', num:'⚠'}, state.view==='cases', false, "selectView('cases')");
+  html += navItemHtml({
+    label:'Taller de P&ID' + (labsDone ? ' <span class="nav-done" style="color:var(--green)">'+labsDone+'/'+PID_LAB.length+'</span>' : ''),
+    desc:'Planos interactivos: identifica, traza lazos y dibuja',
+    num:'⚙'
+  }, state.view==='pidlab', false, "selectView('pidlab')");
   html += navItemHtml({label:'Calculadoras de Campo', desc:'NPSH, hidrostática, ISO 10816, conversiones', num:'ƒx'}, state.view==='calc', false, "selectView('calc')");
   html += navItemHtml({
     label:'Repasar mis Errores' + (errCount ? ' <span class="nav-done" style="color:var(--red)">'+errCount+'</span>' : ''),
@@ -5202,6 +5873,7 @@ function renderMainInner(){
   if(state.view==='quizgen'){ main.innerHTML = renderQuizGenView(); afterRenderQuizGen(); return; }
   if(state.view==='interview'){ main.innerHTML = renderInterviewView(); return; }
   if(state.view==='cases'){ main.innerHTML = renderCasesView(); return; }
+  if(state.view==='pidlab'){ main.innerHTML = renderPidLabView(); afterRenderPidLab(); return; }
   if(state.view==='calc'){ main.innerHTML = renderCalcView(); afterRenderCalc(); return; }
   if(state.view==='search'){ main.innerHTML = renderSearchView(); afterRenderSearch(); return; }
   if(state.view==='errors'){ main.innerHTML = renderErrorsView(); afterRenderErrors(); return; }
@@ -8462,6 +9134,795 @@ function renderCaseSummary(c){
 }
 
 /* =====================================================================
+   TALLER DE P&ID — PLANOS INTERACTIVOS CON EJERCICIOS CALIFICADOS
+   ---------------------------------------------------------------------
+   Tres tipos de ejercicio sobre el mismo motor:
+     pick   -> tocar el elemento correcto en el plano
+     order  -> recorrer un lazo tocando sus elementos en secuencia
+     choice -> opción múltiple; con 'reveal' el plano se va dibujando
+   Cada respuesta equivocada explica POR QUÉ lo es, y después muestra
+   lo correcto. Esa es toda la diferencia con un quiz normal.
+   ===================================================================== */
+
+/* ---------- PLANO A: tanque, bomba, lazo de nivel y lazo de caudal ---------- */
+const PLANO_TANQUE = `
+<svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano de tanque y bomba con lazos de nivel y caudal">
+  <line x1="18" y1="75" x2="102" y2="75" stroke="#8fa0c4" stroke-width="2.4"/>
+  <line x1="102" y1="75" x2="102" y2="112" stroke="#8fa0c4" stroke-width="2.4"/>
+  <polygon points="18,69 32,75 18,81" fill="#8fa0c4"/>
+  <text x="38" y="62" fill="#8fa0c4" font-size="10" font-family="Segoe UI, sans-serif">desde U-100</text>
+
+  <path d="M205,102 L205,20 L55,20 L55,34" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <line x1="205" y1="183" x2="205" y2="138" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M393,251 L455,251 L455,175 L462,175" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <path d="M480,157 L480,140 L575,140 L575,264" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <line x1="207" y1="261" x2="207" y2="286" stroke="#ff5d73" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <line x1="102" y1="258" x2="102" y2="310" stroke="#8fa0c4" stroke-width="2.4"/>
+  <line x1="102" y1="310" x2="860" y2="310" stroke="#8fa0c4" stroke-width="2.4"/>
+  <polygon points="846,304 862,310 846,316" fill="#8fa0c4"/>
+  <text x="830" y="294" fill="#8fa0c4" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">a U-400</text>
+
+  <g class="lab-el" data-k="lcv" onclick="labClick('lcv')">
+    <path d="M42,65 L68,75 L42,85 Z M68,65 L42,75 L68,85 Z" fill="#e8a13d"/>
+    <line x1="55" y1="65" x2="55" y2="50" stroke="#e8a13d" stroke-width="2"/>
+    <path d="M42,34 L68,34 L68,50 L42,50 Z" fill="#e8a13d" opacity="0.45" stroke="#e8a13d" stroke-width="1.4"/>
+    <text x="55" y="103" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">LCV-200</text>
+    <rect x="34" y="28" width="44" height="80" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="tank" onclick="labClick('tank')">
+    <rect x="55" y="112" width="95" height="146" rx="5" fill="#16223b" stroke="#e8a13d" stroke-width="2.2"/>
+    <rect x="59" y="188" width="87" height="66" fill="#2ec4b6" opacity="0.2"/>
+    <line x1="59" y1="188" x2="146" y2="188" stroke="#2ec4b6" stroke-width="1.4"/>
+    <text x="102" y="138" fill="#eef2fb" font-size="11.5" text-anchor="middle" font-weight="700" font-family="Segoe UI, sans-serif">TK-200</text>
+    <rect x="55" y="112" width="95" height="146" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="lic" onclick="labClick('lic')">
+    <circle cx="205" cy="120" r="18" fill="#0a1122" stroke="#5b8cff" stroke-width="2"/>
+    <line x1="187" y1="120" x2="223" y2="120" stroke="#5b8cff" stroke-width="1.6"/>
+    <text x="205" y="116" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">LIC</text>
+    <text x="205" y="131" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">200</text>
+    <rect x="187" y="102" width="36" height="36" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="lt" onclick="labClick('lt')">
+    <line x1="150" y1="200" x2="188" y2="200" stroke="#8fa0c4" stroke-width="1.8"/>
+    <circle cx="205" cy="200" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="205" y="196" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">LT</text>
+    <text x="205" y="211" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">200</text>
+    <rect x="188" y="183" width="35" height="35" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="lsll" onclick="labClick('lsll')">
+    <line x1="150" y1="245" x2="190" y2="245" stroke="#8fa0c4" stroke-width="1.8"/>
+    <circle cx="207" cy="245" r="16" fill="#0a1122" stroke="#ff5d73" stroke-width="2"/>
+    <text x="207" y="242" fill="#ff5d73" font-size="8" text-anchor="middle" font-family="Segoe UI, sans-serif">LSLL</text>
+    <text x="207" y="254" fill="#ff5d73" font-size="8" text-anchor="middle" font-family="Segoe UI, sans-serif">200</text>
+    <rect x="191" y="229" width="33" height="33" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="gv1" onclick="labClick('gv1')">
+    <path d="M138,300 L164,310 L138,320 Z M164,300 L138,310 L164,320 Z" fill="#5b8cff"/>
+    <text x="151" y="340" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">GV-1</text>
+    <rect x="132" y="294" width="40" height="50" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="pump" onclick="labClick('pump')">
+    <circle cx="225" cy="310" r="24" fill="#16223b" stroke="#2ec4b6" stroke-width="2.2"/>
+    <path d="M214,320 L238,310 L214,300 Z" fill="#2ec4b6"/>
+    <text x="225" y="356" fill="#eef2fb" font-size="10.5" text-anchor="middle" font-weight="700" font-family="Segoe UI, sans-serif">P-200</text>
+    <rect x="199" y="284" width="52" height="74" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="check" onclick="labClick('check')">
+    <path d="M288,300 L314,310 L288,320 Z" fill="#b389f0"/>
+    <line x1="288" y1="297" x2="288" y2="323" stroke="#b389f0" stroke-width="2.2"/>
+    <text x="300" y="340" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">CV-200</text>
+    <rect x="280" y="294" width="42" height="50" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fe" onclick="labClick('fe')">
+    <line x1="372" y1="296" x2="372" y2="324" stroke="#e8a13d" stroke-width="2.4"/>
+    <line x1="380" y1="296" x2="380" y2="324" stroke="#e8a13d" stroke-width="2.4"/>
+    <text x="376" y="342" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FE-201</text>
+    <rect x="364" y="292" width="26" height="54" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="ft" onclick="labClick('ft')">
+    <line x1="376" y1="294" x2="376" y2="268" stroke="#8fa0c4" stroke-width="1.6"/>
+    <circle cx="376" cy="251" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="376" y="247" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FT</text>
+    <text x="376" y="262" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">201</text>
+    <rect x="359" y="234" width="35" height="35" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fic" onclick="labClick('fic')">
+    <circle cx="480" cy="175" r="18" fill="#0a1122" stroke="#5b8cff" stroke-width="2"/>
+    <line x1="462" y1="175" x2="498" y2="175" stroke="#5b8cff" stroke-width="1.6"/>
+    <text x="480" y="171" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FIC</text>
+    <text x="480" y="186" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">201</text>
+    <rect x="462" y="157" width="36" height="36" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fcv" onclick="labClick('fcv')">
+    <path d="M562,300 L588,310 L562,320 Z M588,300 L562,310 L588,320 Z" fill="#e8a13d"/>
+    <line x1="575" y1="300" x2="575" y2="282" stroke="#e8a13d" stroke-width="2"/>
+    <path d="M562,264 L588,264 L588,282 L562,282 Z" fill="#e8a13d" opacity="0.45" stroke="#e8a13d" stroke-width="1.4"/>
+    <text x="575" y="340" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FCV-201</text>
+    <rect x="554" y="258" width="42" height="88" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="pi" onclick="labClick('pi')">
+    <line x1="660" y1="310" x2="660" y2="272" stroke="#8fa0c4" stroke-width="1.6"/>
+    <circle cx="660" cy="255" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="660" y="251" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">PI</text>
+    <text x="660" y="266" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">202</text>
+    <rect x="643" y="238" width="35" height="35" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="psv" onclick="labClick('psv')">
+    <line x1="745" y1="310" x2="745" y2="252" stroke="#8fa0c4" stroke-width="2"/>
+    <path d="M732,252 L758,252 L745,226 Z" fill="#ff5d73"/>
+    <line x1="745" y1="226" x2="745" y2="202" stroke="#8fa0c4" stroke-width="2"/>
+    <polygon points="739,206 745,192 751,206" fill="#8fa0c4"/>
+    <text x="745" y="184" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">PSV-203</text>
+    <rect x="724" y="188" width="42" height="126" fill="transparent"/>
+  </g>
+</svg>`;
+
+/* ---------- PLANO B: intercambiador con control de temperatura en cascada ---------- */
+const PLANO_CASCADA = `
+<svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Intercambiador con lazo de temperatura en cascada sobre caudal de vapor">
+  <line x1="40" y1="120" x2="400" y2="120" stroke="#8fa0c4" stroke-width="2.4"/>
+  <line x1="400" y1="120" x2="400" y2="182" stroke="#8fa0c4" stroke-width="2.4"/>
+  <polygon points="40,114 54,120 40,126" fill="#8fa0c4"/>
+  <text x="76" y="108" fill="#8fa0c4" font-size="10" font-family="Segoe UI, sans-serif">Vapor 10 bar</text>
+
+  <line x1="40" y1="235" x2="250" y2="235" stroke="#2ec4b6" stroke-width="2.4"/>
+  <polygon points="40,229 54,235 40,241" fill="#2ec4b6"/>
+  <line x1="490" y1="235" x2="860" y2="235" stroke="#2ec4b6" stroke-width="2.4"/>
+  <polygon points="846,229 862,235 846,241" fill="#2ec4b6"/>
+  <text x="80" y="256" fill="#2ec4b6" font-size="10" font-family="Segoe UI, sans-serif">Proceso frío</text>
+  <text x="760" y="256" fill="#2ec4b6" font-size="10" font-family="Segoe UI, sans-serif">Proceso caliente</text>
+
+  <path d="M167,175 L430,175 L430,62 L462,62" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <line x1="642" y1="62" x2="498" y2="62" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M480,44 L480,28 L300,28 L300,76" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <line x1="660" y1="143" x2="660" y2="80" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <g class="lab-el" data-k="shell" onclick="labClick('shell')">
+    <rect x="250" y="182" width="240" height="106" rx="12" fill="#16223b" stroke="#e8a13d" stroke-width="2.2"/>
+    <line x1="262" y1="212" x2="478" y2="212" stroke="#2ec4b6" stroke-width="1.3" opacity="0.6"/>
+    <line x1="262" y1="235" x2="478" y2="235" stroke="#2ec4b6" stroke-width="1.6"/>
+    <line x1="262" y1="258" x2="478" y2="258" stroke="#2ec4b6" stroke-width="1.3" opacity="0.6"/>
+    <text x="370" y="200" fill="#eef2fb" font-size="11.5" text-anchor="middle" font-weight="700" font-family="Segoe UI, sans-serif">E-301</text>
+    <rect x="250" y="182" width="240" height="106" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fe2" onclick="labClick('fe2')">
+    <line x1="146" y1="106" x2="146" y2="134" stroke="#e8a13d" stroke-width="2.4"/>
+    <line x1="154" y1="106" x2="154" y2="134" stroke="#e8a13d" stroke-width="2.4"/>
+    <text x="150" y="98" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FE-302</text>
+    <rect x="138" y="102" width="26" height="36" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="ft2" onclick="labClick('ft2')">
+    <line x1="150" y1="134" x2="150" y2="158" stroke="#8fa0c4" stroke-width="1.6"/>
+    <circle cx="150" cy="175" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="150" y="171" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FT</text>
+    <text x="150" y="186" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">302</text>
+    <rect x="133" y="158" width="35" height="35" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fcv2" onclick="labClick('fcv2')">
+    <path d="M287,110 L313,120 L287,130 Z M313,110 L287,120 L313,130 Z" fill="#e8a13d"/>
+    <line x1="300" y1="110" x2="300" y2="94" stroke="#e8a13d" stroke-width="2"/>
+    <path d="M287,76 L313,76 L313,94 L287,94 Z" fill="#e8a13d" opacity="0.45" stroke="#e8a13d" stroke-width="1.4"/>
+    <text x="300" y="148" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FCV-302</text>
+    <rect x="279" y="70" width="42" height="82" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="fic2" onclick="labClick('fic2')">
+    <circle cx="480" cy="62" r="18" fill="#0a1122" stroke="#5b8cff" stroke-width="2"/>
+    <line x1="462" y1="62" x2="498" y2="62" stroke="#5b8cff" stroke-width="1.6"/>
+    <text x="480" y="58" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FIC</text>
+    <text x="480" y="73" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">302</text>
+    <rect x="462" y="44" width="36" height="36" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="tic" onclick="labClick('tic')">
+    <circle cx="660" cy="62" r="18" fill="#0a1122" stroke="#5b8cff" stroke-width="2.6"/>
+    <line x1="642" y1="62" x2="678" y2="62" stroke="#5b8cff" stroke-width="1.6"/>
+    <text x="660" y="58" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">TIC</text>
+    <text x="660" y="73" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">301</text>
+    <rect x="642" y="44" width="36" height="36" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="tt" onclick="labClick('tt')">
+    <line x1="660" y1="235" x2="660" y2="177" stroke="#8fa0c4" stroke-width="1.6"/>
+    <circle cx="660" cy="160" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="660" y="156" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">TT</text>
+    <text x="660" y="171" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">301</text>
+    <rect x="643" y="143" width="35" height="35" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="psv2" onclick="labClick('psv2')">
+    <line x1="458" y1="182" x2="458" y2="150" stroke="#8fa0c4" stroke-width="2"/>
+    <path d="M446,150 L470,150 L458,126 Z" fill="#ff5d73"/>
+    <line x1="458" y1="126" x2="458" y2="104" stroke="#8fa0c4" stroke-width="2"/>
+    <polygon points="452,108 458,94 464,108" fill="#8fa0c4"/>
+    <text x="492" y="118" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">PSV-304</text>
+    <rect x="440" y="92" width="38" height="94" fill="transparent"/>
+  </g>
+
+  <g class="lab-el" data-k="trap" onclick="labClick('trap')">
+    <line x1="330" y1="288" x2="330" y2="340" stroke="#8fa0c4" stroke-width="2.2"/>
+    <line x1="330" y1="340" x2="500" y2="340" stroke="#8fa0c4" stroke-width="2.2"/>
+    <polygon points="488,334 502,340 488,346" fill="#8fa0c4"/>
+    <circle cx="400" cy="340" r="13" fill="#0a1122" stroke="#b389f0" stroke-width="2"/>
+    <line x1="392" y1="336" x2="408" y2="336" stroke="#b389f0" stroke-width="1.8"/>
+    <line x1="392" y1="344" x2="408" y2="344" stroke="#b389f0" stroke-width="1.8"/>
+    <text x="400" y="372" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">ST-305 · condensado</text>
+    <rect x="320" y="290" width="100" height="70" fill="transparent"/>
+  </g>
+</svg>`;
+
+/* ---------- PLANO C: se construye paso a paso desde la descripción ---------- */
+const PLANO_CONSTRUIR = `
+<svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano en construcción: tanque y bomba centrífuga">
+  <line x1="82" y1="198" x2="82" y2="250" stroke="#8fa0c4" stroke-width="2.4"/>
+  <line x1="82" y1="250" x2="276" y2="250" stroke="#8fa0c4" stroke-width="2.4"/>
+  <line x1="324" y1="250" x2="860" y2="250" stroke="#8fa0c4" stroke-width="2.4"/>
+  <polygon points="846,244 862,250 846,256" fill="#8fa0c4"/>
+  <text x="828" y="234" fill="#8fa0c4" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">al proceso</text>
+
+  <rect x="40" y="70" width="85" height="128" rx="5" fill="#16223b" stroke="#e8a13d" stroke-width="2.2"/>
+  <rect x="44" y="126" width="77" height="68" fill="#2ec4b6" opacity="0.2"/>
+  <line x1="44" y1="126" x2="121" y2="126" stroke="#2ec4b6" stroke-width="1.4"/>
+  <text x="82" y="100" fill="#eef2fb" font-size="11" text-anchor="middle" font-weight="700" font-family="Segoe UI, sans-serif">TK-400</text>
+
+  <circle cx="300" cy="250" r="24" fill="#16223b" stroke="#2ec4b6" stroke-width="2.2"/>
+  <path d="M289,260 L313,250 L289,240 Z" fill="#2ec4b6"/>
+  <text x="300" y="296" fill="#eef2fb" font-size="10.5" text-anchor="middle" font-weight="700" font-family="Segoe UI, sans-serif">P-400</text>
+
+  <g class="lab-el lab-hide" data-k="c_gv" data-rev="c_gv">
+    <path d="M167,240 L193,250 L167,260 Z M193,240 L167,250 L193,260 Z" fill="#5b8cff"/>
+    <text x="180" y="280" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">GV-401</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_ecc" data-rev="c_ecc">
+    <path d="M232,238 L258,245 L258,262 L232,262 Z" fill="#b389f0" opacity="0.8"/>
+    <text x="245" y="224" fill="#eef2fb" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">red. excéntrica</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_cv" data-rev="c_cv">
+    <path d="M356,240 L382,250 L356,260 Z" fill="#b389f0"/>
+    <line x1="356" y1="237" x2="356" y2="263" stroke="#b389f0" stroke-width="2.2"/>
+    <text x="368" y="280" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">CV-402</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_gvd" data-rev="c_gvd">
+    <path d="M412,240 L438,250 L412,260 Z M438,240 L412,250 L438,260 Z" fill="#5b8cff"/>
+    <text x="425" y="280" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">GV-403</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_fe" data-rev="c_fe">
+    <line x1="501" y1="236" x2="501" y2="264" stroke="#e8a13d" stroke-width="2.4"/>
+    <line x1="509" y1="236" x2="509" y2="264" stroke="#e8a13d" stroke-width="2.4"/>
+    <line x1="505" y1="236" x2="505" y2="212" stroke="#8fa0c4" stroke-width="1.6"/>
+    <circle cx="505" cy="195" r="17" fill="#0a1122" stroke="#2ec4b6" stroke-width="2"/>
+    <text x="505" y="191" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FT</text>
+    <text x="505" y="206" fill="#2ec4b6" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">404</text>
+    <text x="505" y="282" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FE-404</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_fcv" data-rev="c_fcv">
+    <path d="M627,240 L653,250 L627,260 Z M653,240 L627,250 L653,260 Z" fill="#e8a13d"/>
+    <line x1="640" y1="240" x2="640" y2="222" stroke="#e8a13d" stroke-width="2"/>
+    <path d="M627,204 L653,204 L653,222 L627,222 Z" fill="#e8a13d" opacity="0.45" stroke="#e8a13d" stroke-width="1.4"/>
+    <circle cx="640" cy="150" r="18" fill="#0a1122" stroke="#5b8cff" stroke-width="2"/>
+    <line x1="622" y1="150" x2="658" y2="150" stroke="#5b8cff" stroke-width="1.6"/>
+    <text x="640" y="146" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">FIC</text>
+    <text x="640" y="161" fill="#5b8cff" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">404</text>
+    <line x1="640" y1="168" x2="640" y2="204" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <path d="M522,195 L604,195 L604,150 L622,150" stroke="#5b8cff" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+    <text x="640" y="282" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FCV-404</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_rec" data-rev="c_rec">
+    <path d="M575,250 L575,40 L82,40 L82,70" stroke="#2ec4b6" stroke-width="2.2" fill="none"/>
+    <path d="M367,30 L393,40 L367,50 Z M393,30 L367,40 L393,50 Z" fill="#e8a13d"/>
+    <text x="380" y="24" fill="#eef2fb" font-size="10" text-anchor="middle" font-family="Segoe UI, sans-serif">FCV-405 · recirculación mínima</text>
+  </g>
+
+  <g class="lab-el lab-hide" data-k="c_drain" data-rev="c_drain">
+    <line x1="128" y1="250" x2="128" y2="300" stroke="#8fa0c4" stroke-width="2"/>
+    <path d="M118,300 L138,300 L138,312 L118,312 Z" fill="#5b8cff" opacity="0.85"/>
+    <text x="128" y="330" fill="#eef2fb" font-size="9.5" text-anchor="middle" font-family="Segoe UI, sans-serif">drenaje</text>
+  </g>
+</svg>`;
+
+const PID_LAB = [
+{
+  id:'lab1',
+  tag:'Anatomía del lazo · Plano de tanque',
+  title:'Identifica los elementos de un lazo en el plano',
+  desc:'Un tanque con control de nivel y una bomba con control de caudal. Aprendes a distinguir sensor, transmisor, controlador y elemento final, y a leer si un instrumento está en terreno o en sala de control.',
+  svg: PLANO_TANQUE,
+  legend:[{c:'#2ec4b6',t:'Instrumento en terreno'},{c:'#5b8cff',t:'Instrumento en sala de control'},{c:'#e8a13d',t:'Equipo y elemento final'},{c:'#ff5d73',t:'Seguridad'}],
+  brief:'El tanque <b>TK-200</b> recibe alimentación desde la unidad U-100 y descarga por gravedad a la bomba <b>P-200</b>, que impulsa hacia U-400. Hay dos lazos de control: uno de nivel sobre el tanque y uno de caudal sobre la descarga.',
+  steps:[
+    {kind:'pick', q:'Toca el <b>elemento final de control</b> del lazo de nivel 200.', a:'lcv',
+     hint:'El elemento final es el que actúa sobre el proceso, no el que lo mide ni el que decide.',
+     ok:'<b>Correcto: LCV-200.</b> Un lazo tiene cuatro piezas y conviene nombrarlas siempre en el mismo orden: el <b>elemento primario y transmisor</b> mide (LT-200), el <b>controlador</b> compara contra el set point y decide (LIC-200), y el <b>elemento final</b> ejecuta (LCV-200). El proceso cierra el círculo. Fíjate en que la LCV está en la <b>entrada</b> del tanque: para controlar nivel se manipula lo que entra, porque lo que sale lo exige la bomba aguas abajo.',
+     why:{
+       lt:'Ese es el <b>transmisor</b> LT-200: mide el nivel y convierte esa medición en una señal de 4 a 20 mA. Mide, no actúa. El elemento final es el que mueve algo físicamente en la línea.',
+       lic:'Ese es el <b>controlador</b> LIC-200: recibe la medición, la compara contra el set point y calcula una salida. Decide, pero no actúa sobre el fluido. Mira qué recibe su señal de salida.',
+       fcv:'Esa es la FCV-201, y sí es un elemento final — pero del <b>lazo de caudal 201</b>, no del lazo de nivel 200. El número del lazo es lo que los separa: 200 y 201 son lazos distintos.',
+       gv1:'Esa es una válvula manual de compuerta. Todo o nada, operada a mano, sin actuador ni señal: no forma parte de ningún lazo de control.'
+     },
+     no:'Ese no es el elemento final del lazo 200. El elemento final es el único que <b>actúa físicamente sobre el fluido</b> obedeciendo una señal, y lleva actuador dibujado encima.'},
+
+    {kind:'pick', q:'Toca el único instrumento del plano que <b>no</b> podrías leer parado al lado del equipo.', a:'lic',
+     hint:'La forma de la burbuja te lo dice. Mira cuáles tienen una línea horizontal dentro.',
+     ok:'<b>Correcto: LIC-200.</b> La <b>línea horizontal continua dentro de la burbuja</b> significa que el instrumento está accesible al operador en el panel principal, o sea en sala de control. Una burbuja <b>sin línea</b> es un instrumento montado en terreno, que solo se lee yendo hasta él. Es de las convenciones más útiles de ISA 5.1: con una mirada sabes a dónde tienes que caminar. FIC-201 también está en sala, pero la pregunta pedía uno y el de nivel es el más claro.',
+     why:{
+       lt:'LT-200 es un <b>transmisor de terreno</b>: su burbuja no tiene línea interior. Está montado físicamente en el tanque y puedes ir a verlo.',
+       pi:'PI-202 es exactamente lo contrario de lo que busca la pregunta: burbuja sin línea, es un <b>manómetro local</b> que solo existe en terreno y no llega a sala de control.',
+       ft:'FT-201 es de terreno: burbuja sin línea interior. Lo que sí llega a sala es la señal que envía.'
+     },
+     no:'Fíjate en la burbuja: la <b>línea horizontal dentro del círculo</b> marca los instrumentos accesibles en sala de control.'},
+
+    {kind:'choice', q:'La <b>GV-1</b> está en la succión de la bomba. ¿Por qué es de compuerta y no una válvula de control?',
+     opts:[
+       'Porque en succión se controla el caudal con menor desgaste del asiento.',
+       'Porque estrangular la succión reduce el NPSH disponible y hace cavitar la bomba; en succión solo va bloqueo.',
+       'Porque las válvulas de control no resisten la presión de succión.'
+     ], c:1,
+     ok:'<b>Exacto.</b> Estrangular la succión le quita presión disponible al líquido justo antes de entrar al impulsor, y en cuanto el NPSH disponible cae por debajo del requerido, la bomba cavita. Por eso en succión va siempre una válvula de <b>bloqueo</b>, de compuerta —mínima caída de presión y se opera totalmente abierta o totalmente cerrada— y el control de caudal se hace en la <b>descarga</b>, que es donde está la FCV-201. Es una regla que vale para prácticamente cualquier bomba centrífuga.',
+     why:{
+       0:'Al revés: en succión no se controla <b>nunca</b>. El desgaste del asiento es un problema menor comparado con lo que pasa de verdad, que es la cavitación.',
+       2:'La presión no es el problema; de hecho la succión suele ser la zona de menor presión del circuito. El problema es el <b>NPSH</b>.'
+     }},
+
+    {kind:'pick', q:'La bomba descarga contra una línea que puede quedar bloqueada. Toca el elemento que protege la línea de una sobrepresión.', a:'psv',
+     hint:'No es un instrumento ni una válvula de control: es un dispositivo que actúa solo, sin señal ni energía.',
+     ok:'<b>Correcto: PSV-203.</b> La válvula de alivio es una <b>protección mecánica autónoma</b>: no necesita señal, ni aire, ni electricidad, ni que el DCS esté vivo. Abre cuando la presión alcanza su set point y descarga hacia atmósfera o hacia el sistema de alivio. Por eso es la última capa de protección y por eso retirarla o bloquearla durante una prueba de presión exige registro formal de retiro y de reinstalación.',
+     why:{
+       check:'La CV-200 es una válvula de <b>retención</b>: impide el retorno de flujo cuando la bomba se detiene, protegiendo a la bomba de girar al revés. Protege contra flujo inverso, no contra sobrepresión.',
+       fcv:'La FCV-201 obedece al controlador. Si el DCS falla, o si se pierde el aire de instrumentos, deja de ser una protección. Una protección de sobrepresión no puede depender de nada de eso.',
+       lsll:'El LSHH no existe aquí; el LSLL-200 es un interruptor de <b>nivel muy bajo</b> que protege a la bomba de trabajar en seco, no a la línea de sobrepresión.'
+     },
+     no:'Busca el elemento que actúa <b>solo</b>, sin señal ni energía: es la última capa de protección de una línea.'},
+
+    {kind:'choice', q:'El <b>LSLL-200</b> está conectado por una línea segmentada hacia la bomba. ¿Qué significa eso y por qué no va al LIC-200?',
+     opts:[
+       'Es una señal de medición redundante del nivel, que respalda al LT-200 si falla.',
+       'Es un enclavamiento: ante nivel muy bajo detiene la bomba, y va por una vía independiente del control para que un fallo del control no deje la protección sin efecto.',
+       'Es la alimentación eléctrica del transmisor de nivel.'
+     ], c:1,
+     ok:'<b>Correcto.</b> LSLL significa <b>Level Switch Low Low</b>: es un interruptor, no un transmisor, y su trabajo es disparar una acción protectora —detener P-200 antes de que trabaje en seco y destruya el sello mecánico—. Va por una vía independiente a propósito: si la protección dependiera del mismo controlador que regula el proceso, un fallo de ese controlador se llevaría por delante el control <b>y</b> la protección a la vez. Esa separación entre capa de control y capa de seguridad es el principio que da origen a los sistemas instrumentados de seguridad.',
+     why:{
+       0:'No es redundancia de medición. Un <b>switch</b> no mide: solo cambia de estado al cruzar un valor. Las dos L significan "low low", el segundo nivel de alarma, que es nivel de disparo.',
+       2:'Las líneas segmentadas en un P&ID representan <b>señales</b>, nunca alimentación eléctrica. La alimentación no se dibuja en el P&ID.'
+     }},
+
+    {kind:'order', q:'<b>Traza el lazo de caudal 201 completo.</b> Toca sus elementos en orden, siguiendo el recorrido de la señal: desde dónde se mide hasta dónde se actúa.',
+     seq:['fe','ft','fic','fcv'],
+     hint:'Son cuatro toques. Empieza por el elemento que está en contacto con el fluido.',
+     ok:'<b>Lazo completo y en el orden correcto.</b> FE-201 es el <b>elemento primario</b>, la placa de orificio que genera una presión diferencial proporcional al caudal. FT-201 es el <b>transmisor</b>, que convierte esa diferencial en 4 a 20 mA. FIC-201 es el <b>controlador</b> en sala, que compara contra el set point. Y FCV-201 es el <b>elemento final</b>, que modula la apertura. Esa es la secuencia que debes poder recitar de cualquier lazo que te muestren: mide, transmite, decide, actúa.',
+     why:{
+       ft:'El transmisor va después. Antes hay un elemento que está en contacto directo con el fluido y genera la señal física que el transmisor lee.',
+       fic:'El controlador no es el primero: antes tiene que llegarle una medición. Empieza por donde el fluido se encuentra con el instrumento.',
+       fcv:'El elemento final es el último paso del lazo, no el primero. Primero se mide.',
+       pi:'PI-202 es un manómetro local y no pertenece a ningún lazo: no tiene señal de salida.'
+     },
+     no:'Ese no es el elemento que sigue. El orden de un lazo es siempre el mismo: elemento primario, transmisor, controlador, elemento final.'}
+  ]
+},
+{
+  id:'lab2',
+  tag:'Cascada y falla segura · Intercambiador',
+  title:'Lee un lazo en cascada y decide la falla segura',
+  desc:'Un intercambiador calentado con vapor, con el lazo de temperatura mandando sobre el lazo de caudal. El arreglo más común de toda planta de proceso, y el que más confunde cuando se ve por primera vez.',
+  svg: PLANO_CASCADA,
+  legend:[{c:'#2ec4b6',t:'Lado proceso e instrumentos de terreno'},{c:'#5b8cff',t:'Controladores en sala'},{c:'#e8a13d',t:'Vapor y elemento final'},{c:'#ff5d73',t:'Alivio'}],
+  brief:'El intercambiador <b>E-301</b> calienta una corriente de proceso con vapor de 10 bar. La temperatura de salida del proceso debe mantenerse constante. El vapor entra por la carcasa y sale como condensado a través de la trampa <b>ST-305</b>.',
+  steps:[
+    {kind:'pick', q:'En este arreglo en cascada hay un controlador <b>maestro</b> y uno <b>esclavo</b>. Toca el maestro.', a:'tic',
+     hint:'El maestro es el que controla la variable que de verdad le importa a la planta. El esclavo solo le obedece.',
+     ok:'<b>Correcto: TIC-301 es el maestro.</b> La variable que importa es la <b>temperatura de salida del proceso</b>, y eso es lo que mide el lazo 301. Pero el TIC no manda sobre una válvula: su salida es el <b>set point del FIC-302</b>, que es el esclavo. El esclavo, a su vez, manda sobre la FCV-302. Lo reconoces en el plano porque la línea segmentada sale del TIC y entra al FIC, no a una válvula.',
+     why:{
+       fic2:'FIC-302 es el <b>esclavo</b>: no decide cuánta temperatura hacer, solo recibe un set point de caudal desde arriba y se encarga de sostenerlo. Mira de dónde viene la señal que le llega por la derecha.',
+       tt:'TT-301 es el <b>transmisor</b> de temperatura: mide y transmite, pero no controla nada. El maestro es un controlador.',
+       fcv2:'La FCV-302 es el elemento final. Ejecuta, no manda.'
+     },
+     no:'El maestro es un <b>controlador</b> cuya salida va a otro controlador en lugar de ir a una válvula. Sigue las líneas segmentadas.'},
+
+    {kind:'choice', q:'¿Para qué sirve meter un lazo de caudal en cascada bajo el de temperatura, en vez de que el TIC mande directo a la válvula?',
+     opts:[
+       'Para ahorrar vapor, porque el lazo de caudal consume menos energía.',
+       'Para que las perturbaciones del vapor —una caída de presión en el cabezal, por ejemplo— se corrijan de inmediato sin esperar a que la temperatura se desvíe.',
+       'Para tener una medición de respaldo si falla el transmisor de temperatura.'
+     ], c:1,
+     ok:'<b>Esa es la razón de ser de la cascada.</b> La temperatura es una variable <b>lenta</b>: si baja la presión del cabezal de vapor, el TIC no se entera hasta que el producto ya salió frío, y para entonces lleva minutos de desvío. El lazo de caudal, en cambio, es <b>rápido</b>: ve caer el flujo en segundos y abre la válvula antes de que la temperatura se mueva. La regla general es que la cascada sirve cuando la variable interna responde al menos tres o cuatro veces más rápido que la externa, y por eso se usa tantísimo en hornos, reactores e intercambiadores.',
+     why:{
+       0:'La cascada no ahorra energía por sí misma. Es un arreglo de <b>respuesta dinámica</b>, no de eficiencia: lo que mejora es la rapidez con que se rechazan las perturbaciones.',
+       2:'No hay respaldo de medición aquí: son dos variables distintas, temperatura y caudal, no dos mediciones de lo mismo. Si falla el TT-301, la cascada no te salva.'
+     }},
+
+    {kind:'choice', q:'Si se pierde el <b>aire de instrumentos</b> en toda la planta, ¿cómo debe quedar la FCV-302 de vapor, y cómo se escribe eso en el plano?',
+     opts:[
+       'Fail Open (FO): abierta, para no dejar el proceso sin calentamiento.',
+       'Fail Closed (FC): cerrada, porque la condición segura es cortar el aporte de calor.',
+       'Fail Last (FL): en la última posición, para no alterar el proceso.'
+     ], c:1,
+     ok:'<b>Correcto: Fail Closed.</b> La falla segura no se elige por conveniencia operativa sino preguntando <b>qué pasa si esto se queda así para siempre</b>. Una válvula de vapor abierta sin control sigue entregando calor a un equipo que ya nadie está vigilando: sobrepresión, sobrecalentamiento del producto y, si hay líquido inflamable del otro lado, algo bastante peor. Por eso una válvula que aporta energía o combustible casi siempre es FC. En el plano se escribe junto al actuador como <b>FC</b>, o se dibuja la flecha del resorte, y es un dato que se verifica en terreno durante el comisionamiento soltando el aire y mirando a dónde va la válvula.',
+     why:{
+       0:'Dejar entrando vapor sin ningún control es exactamente el escenario que la falla segura existe para evitar. La continuidad del proceso nunca manda sobre la seguridad.',
+       2:'Fail Last existe y se usa en casos puntuales, pero exige un acumulador de aire o un actuador especial, y deja la planta en un estado indefinido. Para una válvula de aporte de calor no es aceptable.'
+     }},
+
+    {kind:'pick', q:'Toca el elemento que impide que el vapor vivo se escape por la línea de condensado.', a:'trap',
+     hint:'Está en la salida inferior de la carcasa.',
+     ok:'<b>Correcto: la trampa de vapor ST-305.</b> Deja pasar el condensado y retiene el vapor vivo. Si falla <b>abierta</b> se fuga vapor continuamente y es una pérdida de energía enorme que además nadie ve. Si falla <b>cerrada</b> el condensado se acumula dentro de la carcasa, inunda la superficie de intercambio y el equipo deja de calentar — con el riesgo añadido de golpe de ariete. En comisionamiento las trampas son un punto de verificación propio: se revisan una por una con el sistema en servicio.',
+     why:{
+       psv2:'La PSV-304 protege la carcasa de <b>sobrepresión</b>. No distingue entre vapor y condensado, y de hecho esperas que no abra nunca.',
+       shell:'La carcasa es el recipiente donde ocurre el intercambio. El elemento que te interesa está en su salida inferior.',
+       fcv2:'La FCV-302 regula cuánto vapor <b>entra</b>. Lo que te pregunto está a la salida.'
+     },
+     no:'Busca en la salida inferior de la carcasa, en la línea de condensado.'},
+
+    {kind:'order', q:'<b>Traza la cascada completa</b>, desde la variable que se quiere controlar hasta el elemento que actúa. Cinco toques.',
+     seq:['tt','tic','fic2','fcv2','shell'],
+     hint:'Empieza por el transmisor de la variable importante y termina por el equipo donde todo esto tiene efecto.',
+     ok:'<b>Perfecto.</b> Ese es el recorrido completo: TT-301 mide la temperatura de salida; TIC-301 (maestro) decide cuánto vapor hace falta y lo expresa como <b>set point de caudal</b>; FIC-302 (esclavo) recibe ese set point, lo compara con lo que mide FT-302 y calcula su salida; FCV-302 abre o cierra; y el efecto aparece en E-301, cerrando el círculo de vuelta al TT. Poder recitar esto delante de un plano es exactamente lo que se evalúa en una entrevista cuando te muestran un P&ID.',
+     why:{
+       fic2:'El esclavo recibe su set point de alguien. Empieza por la variable que de verdad se quiere controlar y sigue la cadena hacia abajo.',
+       ft2:'FT-302 alimenta al esclavo con la medición de caudal, pero no está en la cadena de mando de la cascada: el recorrido que te pido va de arriba hacia abajo.',
+       fcv2:'La válvula es el penúltimo paso, no el primero.'
+     },
+     no:'Ese no es el siguiente eslabón. La cascada baja: medición de la variable lenta, maestro, esclavo, válvula, equipo.'},
+
+    {kind:'choice', q:'<b>Caso de terreno.</b> La temperatura de salida oscila con un período de varios minutos y la FCV-302 va de 20% a 80% sin parar. ¿Qué revisas primero?',
+     opts:[
+       'Cambio inmediato del transmisor TT-301, que debe estar defectuoso.',
+       'Pongo el FIC-302 en manual y veo si la oscilación se detiene: eso me dice si el problema está en la sintonía del lazo o en el proceso.',
+       'Subo la ganancia del TIC-301 para que corrija más rápido.'
+     ], c:1,
+     ok:'<b>Ese es el método.</b> Poner el lazo en <b>manual</b> es la primera maniobra de diagnóstico de cualquier oscilación, y es gratis: si al pasar a manual la oscilación se detiene, el problema está dentro del lazo —sintonía demasiado agresiva, válvula sobredimensionada, histéresis en el actuador— y si continúa, el problema viene de afuera, del proceso o de otro lazo que está perturbando. En una cascada hay además una regla de orden: se sintoniza <b>primero el esclavo</b>, con el maestro en manual, y solo después el maestro. Sintonizar el maestro sobre un esclavo mal sintonizado no converge nunca.',
+     why:{
+       0:'Cambiar hardware antes de diagnosticar es caro y casi nunca acierta. Un transmisor defectuoso suele dar señal errática o congelada, no una oscilación limpia y periódica, que es la firma típica de un problema de sintonía.',
+       2:'Subir la ganancia es justamente lo que <b>amplifica</b> una oscilación por sintonía agresiva. Y además estarías tocando el maestro cuando la oscilación puede venir del esclavo.'
+     }}
+  ]
+},
+{
+  id:'lab3',
+  tag:'Del texto al plano · Dibuja tú',
+  title:'Construye el P&ID desde la descripción de la planta',
+  desc:'El ejercicio clásico de Instrumentación de Plantas: te dan un enunciado en palabras y tienes que decidir qué va en cada punto del plano. El dibujo se va completando con cada respuesta correcta.',
+  svg: PLANO_CONSTRUIR,
+  legend:[{c:'#e8a13d',t:'Equipo y control'},{c:'#5b8cff',t:'Bloqueo manual'},{c:'#b389f0',t:'Accesorios de línea'},{c:'#2ec4b6',t:'Línea de recirculación'}],
+  brief:'<b>Enunciado.</b> El tanque atmosférico TK-400 alimenta por gravedad la succión de la bomba centrífuga P-400, que impulsa hacia el proceso. Se requiere: poder aislar la bomba para mantenimiento sin vaciar el tanque, controlar el caudal de descarga, proteger la bomba de operar con caudal demasiado bajo, evitar el retorno de flujo al detenerse, y poder vaciar la línea de succión. Ocho decisiones.',
+  steps:[
+    {kind:'choice', q:'<b>Paso 1 de 8.</b> Entre el tanque y la bomba hay que poder aislar para mantenimiento. ¿Qué válvula colocas en la succión?',
+     opts:['Válvula de control con actuador','Válvula de compuerta','Válvula de globo'],
+     c:1, reveal:'c_gv',
+     ok:'<b>Compuerta.</b> En succión va bloqueo, nunca regulación, porque estrangular ahí reduce el NPSH disponible y hace cavitar la bomba. Y entre las de bloqueo se elige <b>compuerta</b> porque su paso es recto y su caída de presión es mínima: cada décima de metro de carga que no pierdas en la succión es margen de NPSH que conservas. Se opera totalmente abierta o totalmente cerrada, jamás a media apertura.',
+     why:{
+       0:'Una válvula de control en succión es de los errores de diseño más graves que se pueden cometer con una bomba centrífuga: estrangular la succión es la receta directa de la cavitación.',
+       2:'La de globo bloquea y además regula, pero tiene un recorrido interno tortuoso y por tanto una <b>caída de presión alta</b>. En succión eso te come el NPSH disponible justo donde más falta hace.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 2 de 8.</b> La línea de succión es de mayor diámetro que la boquilla de la bomba. ¿Cómo haces la reducción?',
+     opts:['Reducción concéntrica','Reducción excéntrica con el lado plano arriba','Reducción excéntrica con el lado plano abajo'],
+     c:1, reveal:'c_ecc',
+     ok:'<b>Excéntrica con el lado plano arriba.</b> Una reducción concéntrica deja una bolsa en la parte superior donde se acumula aire o vapor, y ese bolsillo entra al impulsor como un golpe de gas y provoca cavitación y pérdida de cebado. Con la <b>excéntrica plana arriba</b> el techo de la tubería queda continuo y el aire no tiene dónde quedarse atrapado. Es un detalle pequeño, aparece dibujado en el P&ID y es una de esas preguntas de entrevista que separan a quien ha montado bombas de quien solo ha leído sobre ellas.',
+     why:{
+       0:'La concéntrica es simétrica, así que deja una <b>bolsa de aire</b> en la parte alta de la línea justo antes del impulsor. Es precisamente lo que hay que evitar en una succión.',
+       2:'Plana abajo es la orientación correcta en la <b>descarga</b> o en líneas donde interesa drenar, pero en succión invierte el problema: crea la bolsa de aire en el techo.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 3 de 8.</b> En la descarga, justo a la salida de la bomba. Hay que impedir que el flujo vuelva cuando la bomba se detenga.',
+     opts:['Válvula de retención','Válvula de alivio','Segunda válvula de compuerta'],
+     c:0, reveal:'c_cv',
+     ok:'<b>Válvula de retención.</b> Cuando la bomba se detiene, la columna de líquido aguas abajo empuja hacia atrás. Sin retención ese flujo inverso hace <b>girar la bomba al revés</b>, lo que puede desenroscar el impulsor, dañar el sello y vaciar la línea. Va siempre lo más cerca posible de la descarga de la bomba, y antes de la válvula de bloqueo de descarga.',
+     why:{
+       1:'El alivio protege de <b>sobrepresión</b>, que es otro problema. No impide el flujo inverso.',
+       2:'Una compuerta cerrada sí impediría el retorno, pero alguien tendría que ir a cerrarla cada vez que para la bomba. La retención lo hace sola y al instante.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 4 de 8.</b> Después de la retención, para poder desmontar la bomba sin vaciar la línea de descarga.',
+     opts:['Válvula de globo','Válvula de compuerta','Otra válvula de retención'],
+     c:1, reveal:'c_gvd',
+     ok:'<b>Compuerta de descarga.</b> Con esta válvula y la de succión cerradas, la bomba queda aislada entre ambas y se puede abrir, desacoplar y retirar sin tocar el resto del sistema. Ese par de válvulas es lo que después permite <b>bloquear y etiquetar</b> el equipo con un aislamiento real durante el mantenimiento: sin ellas, el LOTO de esa bomba no se puede materializar.',
+     why:{
+       0:'La globo también bloquea, pero está pensada para regular y es más cara y de mayor caída de presión. Para aislar se usa compuerta.',
+       2:'Dos retenciones en serie no aíslan nada: una retención no es un elemento de aislamiento y nunca se acepta como tal en un permiso de trabajo.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 5 de 8.</b> Hay que controlar el caudal de descarga. Primero, ¿cómo lo mides?',
+     opts:[
+       'Un manómetro local y una tabla de conversión',
+       'Una placa de orificio como elemento primario, con su transmisor de caudal',
+       'Un interruptor de flujo'
+     ], c:1, reveal:'c_fe',
+     ok:'<b>Placa de orificio más transmisor.</b> La placa genera una <b>presión diferencial</b> proporcional al cuadrado del caudal, y el transmisor FT-404 la convierte en 4 a 20 mA. Es la medición de caudal más extendida de la industria: barata, robusta y sin partes móviles. Tiene sus condiciones —necesita tramos rectos aguas arriba y aguas abajo, y tiene sentido de instalación— y eso es justo lo que un supervisor mecánico verifica en terreno antes de aceptarla.',
+     why:{
+       0:'Un manómetro mide presión, no caudal, y además es local: no entrega señal. Un lazo de control necesita una señal transmitida.',
+       2:'Un interruptor de flujo solo dice <b>hay flujo</b> o <b>no hay flujo</b>. Sirve como permisivo o alarma, pero no entrega una medición continua para controlar.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 6 de 8.</b> Ahora el elemento final del lazo de caudal. ¿Dónde lo pones?',
+     opts:[
+       'En la succión, para regular lo que entra a la bomba',
+       'En la descarga, aguas abajo de la medición',
+       'En la línea de llenado del tanque'
+     ], c:1, reveal:'c_fcv',
+     ok:'<b>En la descarga, después del elemento de medición.</b> Dos razones. Una, ya la conoces: en succión nunca se estrangula. Y dos, el transmisor debe ver el caudal <b>antes</b> de que la válvula lo perturbe, porque la válvula genera turbulencia aguas abajo que ensucia la medición. Con esto el lazo queda cerrado: FE-404 mide, FT-404 transmite, FIC-404 decide, FCV-404 actúa.',
+     why:{
+       0:'Estrangular la succión reduce el NPSH disponible y hace cavitar la bomba. Es la misma regla del paso 1, y es la que más se repite en todo el curso porque es la que más se viola en terreno.',
+       2:'El tanque es atmosférico y alimenta por gravedad. Controlar su llenado regularía el nivel del tanque, no el caudal que va al proceso.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 7 de 8.</b> Si la FCV-404 cierra casi del todo, la bomba queda con muy poco caudal. ¿Qué agregas para protegerla?',
+     opts:[
+       'Una válvula de alivio en la descarga que devuelva al tanque',
+       'Una línea de recirculación mínima que retorne al tanque, tomada aguas arriba de la válvula de control',
+       'Un interruptor de presión que detenga la bomba'
+     ], c:1, reveal:'c_rec',
+     ok:'<b>Línea de recirculación de caudal mínimo.</b> Una bomba centrífuga operando muy por debajo de su caudal de diseño no se queda tranquila: recircula internamente, se calienta —casi toda la potencia del motor se convierte en calor dentro de la carcasa—, vibra por empuje radial desequilibrado y puede llegar a cavitar y dañar el impulsor. La recirculación garantiza un caudal mínimo permanente devolviendo parte al tanque, y se toma <b>aguas arriba</b> de la válvula de control para que siga existiendo aunque la FCV esté cerrada del todo.',
+     why:{
+       0:'Una PSV protege de <b>sobrepresión</b> y solo abre al alcanzar su set point. El problema aquí no es exceso de presión sino falta de caudal, y además la PSV estaría cerrada justo cuando la necesitas.',
+       2:'Detener la bomba cada vez que baja el caudal convierte un problema de proceso en arranques y paradas repetidos, que castigan motor, rodamientos y sello. Se protege manteniendo caudal, no parando.'
+     }},
+
+    {kind:'choice', q:'<b>Paso 8 de 8.</b> Falta poder vaciar la línea de succión para mantenimiento. ¿Dónde pones el drenaje?',
+     opts:[
+       'En el punto más alto de la línea',
+       'En el punto más bajo de la línea de succión',
+       'No hace falta: basta con abrir la brida de la bomba'
+     ], c:1, reveal:'c_drain',
+     ok:'<b>En el punto bajo.</b> El líquido se va al punto más bajo por gravedad, así que el drenaje va ahí y los venteos van en los puntos altos. Esa pareja —<b>venteo arriba, drenaje abajo</b>— es lo primero que un supervisor mecánico busca al revisar un P&ID, y por una razón muy concreta: sin venteo en el punto alto la prueba hidrostática atrapa aire y pierde presión sin que haya ninguna fuga, y sin drenaje en el punto bajo no puedes vaciar ni secar la línea después de probarla.',
+     why:{
+       0:'Arriba va el <b>venteo</b>, para sacar el aire durante el llenado. El líquido no sube solo.',
+       2:'Abrir una brida para vaciar es exactamente lo que no se hace: derramas el contenido sin control, sobre el personal y sobre el piso, y no puedes aislar lo que vas vaciando. Por eso el drenaje es un elemento de diseño, no una improvisación.'
+     }}
+  ]
+}
+];
+
+/* --- Motor del Taller --- */
+let labState = { id:null, step:0, marks:[], answered:false, revealed:[], seq:[], finished:false };
+
+function labDef(id){ for(let i=0;i<PID_LAB.length;i++){ if(PID_LAB[i].id===id) return PID_LAB[i]; } return null; }
+
+function renderPidLabView(){
+  if(labState.id) return renderLabStage();
+  const cards = PID_LAB.map(function(l){
+    const d = ACA.lab[l.id];
+    const meta = d
+      ? '<span class="lab-done">✓ ' + d.score + ' de ' + d.total + ' correctas</span> · ' + d.date
+      : l.steps.length + ' ejercicios';
+    return '<div class="lab-card" onclick="startLab(\'' + l.id + '\')">' +
+      '<div class="lab-tag">' + l.tag + '</div>' +
+      '<h4>' + l.title + '</h4>' +
+      '<p>' + l.desc + '</p>' +
+      '<div class="lab-meta">' + meta + '</div></div>';
+  }).join('');
+  const hechos = PID_LAB.filter(function(l){ return ACA.lab[l.id]; }).length;
+  return `
+    <div class="main-header">
+      <div class="module-eyebrow">Práctica Aplicada</div>
+      <h1 class="module-title">Taller de P&amp;ID</h1>
+      <p class="module-subtitle">Planos interactivos con ejercicios que se califican. Tocas sobre el plano, eliges, trazas lazos — y cada respuesta equivocada te explica por qué lo es antes de mostrarte la correcta. ${hechos} de ${PID_LAB.length} talleres completados.</p>
+    </div>
+    <div class="lab-grid">${cards}</div>
+  `;
+}
+
+function startLab(id){
+  labState = { id:id, step:0, marks:[], answered:false, revealed:[], seq:[], finished:false };
+  state.view = 'pidlab';
+  saveNav(); renderSidebar(); renderMain();
+}
+function exitLab(){ labState.id = null; renderMain(); }
+function restartLab(id){ startLab(id); }
+
+function renderLabStage(){
+  const l = labDef(labState.id);
+  if(!l) { labState.id = null; return renderPidLabView(); }
+  if(labState.finished) return renderLabResult(l);
+
+  const dots = l.steps.map(function(_, i){
+    let c = 'lab-dot';
+    if(i < labState.step) c += labState.marks[i] ? ' ok' : ' bad';
+    else if(i === labState.step) c += ' now';
+    return '<span class="' + c + '"></span>';
+  }).join('');
+
+  const legend = (l.legend || []).map(function(x){
+    return '<span><i style="background:' + x.c + '"></i>' + x.t + '</span>';
+  }).join('');
+
+  return `
+    <div class="main-header">
+      <div class="module-eyebrow">Taller de P&amp;ID · ejercicio ${labState.step + 1} de ${l.steps.length}</div>
+      <h1 class="module-title">${l.title}</h1>
+    </div>
+    <div class="lab-brief">${l.brief}</div>
+    <div class="lab-progress">${dots}</div>
+    <div class="lab-stage">${l.svg}</div>
+    ${legend ? '<div class="lab-legend">' + legend + '</div>' : ''}
+    <p class="hint-inline">En el teléfono el plano se desplaza con el dedo. Gíralo para verlo completo.</p>
+    <div id="labPanel">${renderLabQuestion(l)}</div>
+    <div style="margin-top:16px;"><button class="btn-ghost" onclick="exitLab()">← Salir del taller</button></div>
+  `;
+}
+
+function renderLabQuestion(l){
+  const st = l.steps[labState.step];
+  let opts = '';
+  if(st.kind === 'choice'){
+    opts = '<div class="lab-opts">' + st.opts.map(function(o, i){
+      return '<button class="lab-opt" onclick="labChoice(' + i + ')">' + o + '</button>';
+    }).join('') + '</div>';
+  }
+  let hint = st.hint || '';
+  if(st.kind === 'order') hint = (hint ? hint + ' ' : '') + 'Vas 0 de ' + st.seq.length + '.';
+  const kindLabel = st.kind === 'pick' ? 'Toca en el plano'
+                  : st.kind === 'order' ? 'Traza el lazo en el plano'
+                  : 'Elige una opción';
+  return `
+    <div class="lab-q">
+      <div class="lab-step">${kindLabel}</div>
+      <div class="lab-text">${st.q}</div>
+      ${hint ? '<div class="lab-hint" id="labHint">' + hint + '</div>' : ''}
+      ${opts}
+    </div>
+  `;
+}
+
+function labMark(key, cls){
+  const el = document.querySelector('[data-k="' + key + '"]');
+  if(el) el.classList.add(cls);
+}
+function labReveal(key){
+  const el = document.querySelector('[data-rev="' + key + '"]');
+  if(el) el.classList.add('lab-on');
+}
+
+function labClick(key){
+  const l = labDef(labState.id);
+  if(!l || labState.finished || labState.answered) return;
+  const st = l.steps[labState.step];
+  if(!st) return;
+
+  if(st.kind === 'pick'){
+    const ok = (key === st.a);
+    labMark(key, ok ? 'lab-ok' : 'lab-bad');
+    if(!ok) labMark(st.a, 'lab-ok');
+    labResolve(ok, (st.why && st.why[key]) ? st.why[key] : st.no, st);
+    return;
+  }
+
+  if(st.kind === 'order'){
+    const esperado = st.seq[labState.seq.length];
+    if(key === esperado){
+      labState.seq.push(key);
+      labMark(key, 'lab-ok');
+      if(labState.seq.length === st.seq.length){
+        labResolve(true, '', st);
+      } else {
+        const h = document.getElementById('labHint');
+        if(h) h.innerHTML = (st.hint ? st.hint + ' ' : '') + 'Vas ' + labState.seq.length + ' de ' + st.seq.length + '.';
+      }
+    } else {
+      labMark(key, 'lab-bad');
+      st.seq.forEach(function(k){ labMark(k, 'lab-ok'); });
+      labResolve(false, (st.why && st.why[key]) ? st.why[key] : st.no, st);
+    }
+    return;
+  }
+}
+
+function labChoice(i){
+  const l = labDef(labState.id);
+  if(!l || labState.finished || labState.answered) return;
+  const st = l.steps[labState.step];
+  if(!st || st.kind !== 'choice') return;
+  const ok = (i === st.c);
+  const btns = document.querySelectorAll('#labPanel .lab-opt');
+  Array.prototype.forEach.call(btns, function(b, ix){
+    b.disabled = true;
+    if(ix === st.c) b.classList.add('pick-ok');
+    else if(ix === i) b.classList.add('pick-bad');
+  });
+  labResolve(ok, (st.why && st.why[i] !== undefined) ? st.why[i] : (st.no || ''), st);
+}
+
+function labResolve(ok, porque, st){
+  labState.answered = true;
+  labState.marks[labState.step] = ok;
+  if(st.reveal) { labState.revealed.push(st.reveal); labReveal(st.reveal); }
+
+  let html;
+  if(ok){
+    html = '<div class="lab-fb ok">' + st.ok + '</div>';
+  } else {
+    html = '<div class="lab-fb bad">' + (porque || '') +
+      '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);">' +
+      '<b style="color:#3ddc84;">Lo correcto:</b> ' + st.ok + '</div></div>';
+  }
+  const l = labDef(labState.id);
+  const ultimo = (labState.step >= l.steps.length - 1);
+  html += '<div style="margin-top:14px;"><button class="btn btn-primary" onclick="labNext()">' +
+          (ultimo ? 'Ver resultado' : 'Siguiente ejercicio →') + '</button></div>';
+
+  const panel = document.getElementById('labPanel');
+  if(panel) panel.insertAdjacentHTML('beforeend', html);
+}
+
+function labNext(){
+  const l = labDef(labState.id);
+  if(!l) return;
+  labState.step++;
+  labState.answered = false;
+  labState.seq = [];
+  if(labState.step >= l.steps.length){
+    const score = labState.marks.filter(Boolean).length;
+    ACA.lab[l.id] = { done:true, score:score, total:l.steps.length, date: todayStr() };
+    saveStore();
+    labState.finished = true;
+    renderSidebar();
+  }
+  renderMain();
+}
+
+function renderLabResult(l){
+  const score = labState.marks.filter(Boolean).length;
+  const total = l.steps.length;
+  const pct = Math.round(score / total * 100);
+  let veredicto, cls;
+  if(pct >= 85){ cls = 'ok'; veredicto = '<b>Dominas este plano.</b> Puedes explicar cada elemento y su razón de ser, que es exactamente lo que se evalúa cuando te ponen un P&ID delante en una entrevista.'; }
+  else if(pct >= 60){ cls = 'ok'; veredicto = '<b>Vas bien, pero repasa los fallados.</b> Vuelve a hacer el taller: las explicaciones de las opciones equivocadas son donde está el criterio, no en acertar.'; }
+  else { cls = 'bad'; veredicto = '<b>Conviene volver a la teoría antes de repetir.</b> Revisa el módulo relacionado y vuelve: este taller está hecho para repetirse, no para aprobarse a la primera.'; }
+
+  const detalle = l.steps.map(function(st, i){
+    const okk = labState.marks[i];
+    return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);">' +
+      '<span style="color:' + (okk ? '#3ddc84' : '#ff5d73') + ';font-weight:700;">' + (okk ? '✓' : '✗') + '</span>' +
+      '<span style="font-size:12.8px;color:#d5deef;line-height:1.5;">' + st.q.replace(/<[^>]*>/g, '') + '</span></div>';
+  }).join('');
+
+  return `
+    <div class="main-header">
+      <div class="module-eyebrow">Taller completado</div>
+      <h1 class="module-title">${l.title}</h1>
+    </div>
+    <div class="lab-fb ${cls}" style="font-size:15px;">
+      <div style="font-size:26px;font-weight:700;color:#fff;margin-bottom:8px;">${score} de ${total} · ${pct}%</div>
+      ${veredicto}
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3 style="margin-top:0;color:#fff;font-size:15px;">Ejercicio por ejercicio</h3>
+      ${detalle}
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px;">
+      <button class="btn btn-primary" onclick="restartLab('${l.id}')">↺ Repetir este taller</button>
+      <button class="btn-ghost" onclick="exitLab()">Ver otros talleres</button>
+    </div>
+  `;
+}
+
+function afterRenderPidLab(){
+  labState.revealed.forEach(function(k){ labReveal(k); });
+}
+
+/* =====================================================================
    BLOQUE 11: CALCULADORAS DE CAMPO
    ---------------------------------------------------------------------
    No son adornos: son las cuentas que realmente haces con el teléfono en
@@ -9091,6 +10552,12 @@ function buildStudyPlan(minutesPerDay){
     mod:null, kind:'case', label:'Caso de campo — ' + c.title,
     detail:c.tag, min:12, done: !!ACA.cases[c.id],
     go:`startCaseFromSearch('${c.id}')`
+  }));
+
+  PID_LAB.forEach(l=>tasks.push({
+    mod:null, kind:'lab', label:'Taller de P&ID — ' + l.title,
+    detail:l.tag, min:14, done: !!ACA.lab[l.id],
+    go:`startLab('${l.id}')`
   }));
 
   tasks.push({mod:null, kind:'interview', label:'Entrevistas STAR — repaso completo',
