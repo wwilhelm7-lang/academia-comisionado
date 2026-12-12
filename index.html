@@ -4282,6 +4282,297 @@ const MODULES = [
     {q:'Where do protections go on the drawing, and why not route them through the control system?',
      a:`They go on an independent path, with their own sensor and their own route to the final element, and on the drawing you see that as a separate dashed line that does not pass through the control loop. The reason is single point of failure. If the trip used the same transmitter, the same signal path and the same controller as the regulating loop, then one failure would take out both the control and the protection simultaneously, which is precisely the moment you need the protection to work. That is the principle behind keeping the safety instrumented system separate from the basic process control system — separate sensors, separate logic solver, separate final elements where the risk justifies it. On a drawing you recognise the protection instruments by the doubled letter, LSLL or PSHH, where the repeated letter means a trip rather than an alarm, and a single H or L is just an alarm.`},
   ]
+},
+{
+  id:'m24',
+  num:'24',
+  label:'Enclavamientos, Matriz Causa-Efecto y SIS',
+  navDesc:'Permisivos y disparos, la matriz, votación, bypass y cómo se prueban',
+  title:'Enclavamientos, Matriz Causa-Efecto y Sistemas Instrumentados de Seguridad',
+  subtitle:'La capa que actúa cuando el control ya no alcanza. Qué separa un permisivo de un disparo, cómo se lee y se escribe una matriz causa-efecto, qué significa realmente un SIL, por qué existen las votaciones, cómo se administra un bypass sin que se convierta en un accidente, y cómo se prueba un enclavamiento de verdad durante el comisionamiento.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. Por Qué la Seguridad No Vive en el Mismo Sistema que el Control</h3>
+      <p>Un sistema de control existe para <strong>mantener</strong> el proceso donde debe estar. Un sistema de seguridad existe para <strong>llevarlo a un estado seguro</strong> cuando ya no se puede mantener. Son dos trabajos distintos, con dos filosofías opuestas: el control busca continuidad y suavidad; la seguridad busca acción rápida, discreta e irreversible.</p>
+      <p>Si los pones en la misma caja, una falla de esa caja te deja sin las dos cosas a la vez. Ese es el argumento completo, y es el mismo que ya viste en el estanque con sus capas: <strong>independencia</strong>. Un tablero que controla y protege al mismo tiempo no tiene dos capas, tiene una pintada de dos colores.</p>
+      <p>En el plano esta separación se ve a simple vista: el control vive en círculos y cuadrados, la seguridad vive en <strong>rombos</strong>. Cuando recorras un P&ID buscando la lógica de seguridad, busca rombos y letras dobladas; todo lo demás es control.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. Permisivo y Disparo: Dos Cosas que se Confunden Todo el Tiempo</h3>
+      <p>Un <strong>permisivo</strong> es una condición que debe cumplirse <em>antes</em> de permitir una acción. No detiene nada: impide que algo arranque. Por ejemplo: la bomba no arranca si la válvula de succión está cerrada, o el horno no enciende si no se completó el barrido de ventilación.</p>
+      <p>Un <strong>disparo</strong>, o trip, es una condición que detiene algo que ya está funcionando. La bomba está andando y el nivel cae al mínimo: para. El compresor está en servicio y la vibración se dispara: para.</p>
+      <p>La diferencia práctica importa mucho en terreno. Cuando un equipo <strong>no arranca</strong>, buscas permisivos incumplidos. Cuando un equipo <strong>se detuvo solo</strong>, buscas el disparo que actuó y su primera causa. Son dos investigaciones distintas y preguntar <em>cuál de las dos es</em> ahorra horas.</p>
+      <p>Un detalle que confunde: muchos permisivos y disparos usan los mismos instrumentos. El nivel bajo del estanque puede ser permisivo de arranque y disparo de operación a la vez. No son el mismo enclavamiento, aunque compartan sensor.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. La Matriz Causa-Efecto: el Documento Central</h3>
+      <p>La matriz causa-efecto es una tabla. En las <strong>filas</strong> van las causas: cada condición que puede disparar algo, con su tag y su valor de ajuste. En las <strong>columnas</strong> van los efectos: cada acción que el sistema puede ejecutar, normalmente cerrar una válvula, parar un motor o abrir un venteo. En el cruce se pone una marca cuando esa causa provoca ese efecto.</p>
+      <p>Esa simpleza es su virtud. Una matriz bien hecha se lee de dos maneras: <strong>por fila</strong>, para saber qué pasa cuando se dispara un instrumento; y <strong>por columna</strong>, para saber todo lo que puede cerrar una válvula determinada. La segunda lectura es la que se usa en terreno cuando algo cerró y nadie sabe por qué.</p>
+      <p>Es, además, el documento con el que se prueba el sistema. Cada marca en la matriz es una prueba que alguien tiene que ejecutar y firmar. Si hay cuarenta marcas, hay cuarenta pruebas. No se prueba por instrumento ni por equipo: <strong>se prueba por cruce</strong>.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Cómo se Escribe una Causa que Sirve</h3>
+      <p>Una causa mal escrita hace inútil toda la fila. Tiene que llevar cuatro cosas: el <strong>tag</strong> del instrumento, la <strong>condición</strong> exacta, el <strong>valor de ajuste</strong> con sus unidades, y el <strong>retardo</strong> si lo tiene.</p>
+      <p>Mal escrita: <em>nivel bajo del estanque</em>. Bien escrita: <em>LSLL-801 nivel menor a 450 mm, retardo 3 segundos</em>. La diferencia aparece el día de la prueba: con la primera, dos personas discuten qué es bajo; con la segunda, se inyecta la señal, se cronometra y se firma.</p>
+      <p>El <strong>retardo</strong> merece atención aparte. Existe para filtrar transitorios: una turbulencia momentánea no debe parar una planta. Pero un retardo largo en una protección rápida la vuelve decorativa. Cada retardo tiene que estar justificado por el tiempo que el proceso tolera, no por el fastidio de los disparos espurios.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. SIL: Qué Es y Qué No Es</h3>
+      <p>SIL significa Safety Integrity Level y va de 1 a 4. Es una medida de <strong>cuánto puedes confiar</strong> en que esa función de seguridad va a actuar cuando se le pida. No es una medida de qué tan grave es el peligro ni de qué tan buena es la marca del instrumento.</p>
+      <p>La forma correcta de leerlo: SIL 1 reduce el riesgo entre 10 y 100 veces; SIL 2 entre 100 y 1.000; SIL 3 entre 1.000 y 10.000. Cada escalón es un orden de magnitud, y cada escalón cuesta mucho más que el anterior en redundancia, en pruebas y en disciplina.</p>
+      <p>Dos malentendidos que conviene no repetir. Primero: <strong>el SIL es de la función completa</strong>, no del instrumento. Sensor, lógica y elemento final forman una cadena, y la cadena vale lo que su eslabón más débil. Un transmisor certificado SIL 3 conectado a una válvula que nadie prueba no da una función SIL 3. Segundo: <strong>el SIL se mantiene o se pierde</strong>. Depende del intervalo de pruebas, y una función que dejó de probarse ya no cumple el SIL que dice su documento, aunque el papel siga firmado.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Votación: 1oo1, 1oo2, 2oo3</h3>
+      <p>La notación se lee <em>uno de uno</em>, <em>uno de dos</em>, <em>dos de tres</em>, y describe cuántos sensores tienen que estar de acuerdo para que la acción ocurra.</p>
+      <p><strong>1oo1</strong>: un sensor, él decide. Simple y barato. Si falla sin avisar, no hay protección; si falla hacia el lado seguro, dispara la planta sin motivo.</p>
+      <p><strong>1oo2</strong>: dos sensores, basta uno para disparar. Maximiza la seguridad — es muy difícil que los dos fallen ocultos a la vez — a costa de más disparos espurios, porque cualquiera de los dos puede parar la planta por su cuenta.</p>
+      <p><strong>2oo3</strong>: tres sensores, tienen que coincidir dos. Es el arreglo preferido en servicios críticos porque consigue las dos cosas: un sensor que falla queda en minoría y no dispara nada, pero si dos coinciden la acción se ejecuta igual. Además permite sacar uno a mantenimiento sin perder la protección.</p>
+      <p>En terreno hay una consecuencia que se nota: con 2oo3, un transmisor que se desvía de los otros dos <strong>no para la planta pero sí debe generar una alarma de discrepancia</strong>. Si esa alarma no existe, la redundancia se degrada en silencio hasta que quedan dos sensores votando y nadie se enteró.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Bypass: el Procedimiento, No el Interruptor</h3>
+      <p>Un bypass de seguridad desactiva temporalmente un enclavamiento. Hace falta de verdad: para probar durante el comisionamiento, para arrancar en condiciones donde la protección aún no tiene sentido, para cambiar un transmisor con la planta andando.</p>
+      <p>Y es, al mismo tiempo, una de las causas documentadas más frecuentes de accidentes graves. El patrón se repite: se pone un bypass por una razón válida, se resuelve el asunto, y el bypass <strong>queda</strong>. Semanas después ocurre la condición que debía proteger y no hay nadie vigilando.</p>
+      <p>Por eso un bypass bien administrado exige cuatro cosas: <strong>autorización nominal</strong> de quien tiene atribución para darla; <strong>registro</strong> en un listado visible desde la sala, no en un cuaderno; <strong>vigencia limitada</strong> con fecha de término; y <strong>una medida compensatoria</strong> mientras dura, que normalmente es alguien vigilando la variable en pantalla con instrucción escrita de qué hacer.</p>
+      <p>La pregunta que hay que hacer en cualquier turno es simple y rara vez se hace: <em>¿qué bypasses están activos ahora mismo y desde cuándo?</em> Si nadie puede responderla en un minuto, el sistema de bypass no está administrado.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Cómo se Ve el SIS en el Plano</h3>
+      <p>Tres señales lo delatan. El <strong>rombo</strong> dentro del cuadrado marca una función del sistema instrumentado de seguridad. La <strong>letra doblada</strong> — HH, LL — marca que la acción es disparo y no alarma. Y la válvula asociada suele llevar tag <strong>SDV</strong>, de shutdown valve, en vez del tag de control.</p>
+      <p>Hay un cuarto detalle que se aprende mirando muchos planos: las señales del SIS se dibujan separadas de las del control, y los instrumentos de seguridad tienen <strong>su propia conexión al proceso</strong>. Dos burbujas de nivel en el mismo estanque, una azul y una roja, con dos tomas distintas, no es redundancia decorativa: es independencia deliberada.</p>
+      <p>En un walkdown esto se verifica físicamente. Si el LAHH y el LIC comparten la misma brida, la misma toma o la misma caja de conexiones, la independencia existe solo en el papel. Es un hallazgo serio y de los que vale la pena saber buscar.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Primera Causa y Secuencia de Eventos</h3>
+      <p>Cuando una planta dispara, se cae en cascada: un disparo provoca otro, que provoca otro, y en la pantalla aparecen treinta alarmas en dos segundos. Averiguar <strong>cuál fue primero</strong> es toda la investigación.</p>
+      <p>Para eso existen dos funciones. El registro de <strong>primera causa</strong> o first-out congela cuál fue la condición que inició la secuencia y la distingue de las consecuencias. Y el registro de <strong>secuencia de eventos</strong> estampa cada señal con resolución de milisegundos, que es lo único que permite ordenar lo que ocurrió más rápido que la percepción humana.</p>
+      <p>Sin estas dos funciones, la investigación de un disparo se convierte en una discusión de opiniones. Con ellas, es leer un listado. Verificar que estén configuradas y sincronizadas en hora es parte del comisionamiento del sistema de seguridad y se olvida con frecuencia.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>9. El Reset: Por Qué Nunca Es Automático</h3>
+      <p>Después de un disparo, el sistema queda enclavado y requiere un <strong>reset manual deliberado</strong> para volver a permitir el arranque. Jamás se rearma solo cuando la condición desaparece.</p>
+      <p>La razón es directa: si el rearme fuera automático, un instrumento oscilando alrededor de su punto de disparo arrancaría y pararía el equipo repetidamente. Pero hay una razón más de fondo: el disparo ocurrió porque algo salió mal, y <strong>alguien tiene que mirar qué fue antes de volver a arrancar</strong>. El reset manual es el momento obligatorio de pensar.</p>
+      <p>Por eso también el botón de reset se ubica donde obliga a tomar conocimiento, y por eso un reset que se puede dar desde la pantalla sin ver la primera causa es un mal diseño: convierte una decisión en un reflejo.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>10. Probar un Enclavamiento de Verdad</h3>
+      <p>Esta es la parte que distingue a un supervisor de comisionamiento. Un enclavamiento se puede probar de tres maneras, y solo una vale como entrega.</p>
+      <p><strong>Forzando el punto en la lógica</strong>: se fuerza la variable en el sistema y se mira si la lógica reacciona. Prueba la configuración y nada más. Sirve en etapas tempranas.</p>
+      <p><strong>Inyectando señal en el lazo</strong>: se desconecta el transmisor y se inyecta corriente con un calibrador hasta cruzar el punto de ajuste. Prueba el cableado, la tarjeta, el escalamiento y la lógica. Es la prueba estándar de un loop check de seguridad.</p>
+      <p><strong>Prueba funcional completa</strong>: se provoca la condición real en el elemento primario — se baja el nivel, se calienta el sensor, se cierra la succión — y se verifica que el <strong>elemento final se mueva físicamente</strong> hasta su posición segura, cronometrando el tiempo total. Esto es lo que se entrega firmado.</p>
+      <p>El punto que más se descuida: la prueba <strong>tiene que llegar hasta la válvula</strong>. Un enclavamiento verificado solo hasta la salida de la tarjeta no está verificado. La válvula puede estar trabada, mal instalada, con el actuador flojo o con el aire cerrado, y la lógica funcionando perfecto no mueve nada.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>11. El Intervalo de Pruebas: lo que Mantiene Vivo el SIL</h3>
+      <p>Un enclavamiento tiene fallas que no se manifiestan solas: el transmisor tapado que entrega siempre el mismo valor, la válvula pegada que nunca se mueve porque nunca se le pide. Se llaman <strong>fallas ocultas</strong> y su única cura es probar periódicamente.</p>
+      <p>Ese intervalo no es arbitrario: sale del cálculo que sustenta el SIL. Alargarlo baja la integridad real de la función aunque el documento no cambie. Es la forma más silenciosa de perder una capa de protección, porque todo sigue pareciendo correcto.</p>
+      <p>Para el comisionamiento hay una consecuencia concreta: lo que se entrega no es solo el sistema probado, es también <strong>el plan de pruebas periódicas con su intervalo</strong>, y la constancia de que operaciones lo recibió y sabe ejecutarlo. Un SIS entregado sin su plan de pruebas empieza a degradarse el día siguiente al arranque.</p>
+    </div>
+  `,
+  failures:[
+    {symptom:'Un equipo no arranca y no hay ninguna alarma activa en la pantalla', cause:'Permisivo incumplido, no un disparo: los permisivos muchas veces no alarman, solo impiden el arranque', fix:'Abrir la lista de permisivos de ese equipo en la matriz causa-efecto y verificarlos uno a uno en terreno, partiendo por posiciones de válvula y confirmaciones de equipos auxiliares'},
+    {symptom:'La planta dispara y aparecen treinta alarmas en dos segundos sin saber cuál fue primero', cause:'Registro de primera causa no configurado, o relojes de los sistemas sin sincronizar entre sí', fix:'Configurar y verificar first-out y secuencia de eventos, y confirmar sincronización horaria de todos los nodos contra una referencia común antes de entregar el sistema'},
+    {symptom:'Un enclavamiento probado y aprobado no actúa cuando ocurre la condición real', cause:'La prueba se hizo forzando el punto en la lógica y nunca se verificó el movimiento del elemento final', fix:'Repetir la prueba funcional completa desde el elemento primario hasta ver la válvula moverse a su posición segura, cronometrando el tiempo total de respuesta'},
+    {symptom:'Un transmisor de un arreglo 2oo3 lleva meses desviado y nadie lo notó', cause:'Falta de alarma de discrepancia entre los tres sensores: la votación enmascara la falla del que está en minoría', fix:'Implementar alarma de desviación entre canales y revisarla en cada turno; sin ella la redundancia se degrada en silencio hasta quedar en 2oo2'},
+    {symptom:'Se descubre un bypass de seguridad activo desde hace semanas y nadie recuerda quién lo puso', cause:'Bypass sin registro, sin vigencia y sin medida compensatoria: se aplicó por una razón válida y quedó', fix:'Establecer listado de bypasses visible desde la sala con autorización nominal, fecha de término y medida compensatoria; revisarlo en cada entrega de turno'},
+    {symptom:'La planta dispara repetidamente por el mismo instrumento sin que exista condición real de proceso', cause:'Disparo espurio por arreglo 1oo1 en un servicio ruidoso, o retardo demasiado corto para el transitorio normal', fix:'Evaluar paso a 2oo3 si el servicio lo justifica, o revisar el retardo contra el tiempo que el proceso realmente tolera, documentando el cambio'},
+    {symptom:'Un instrumento de seguridad y uno de control comparten la misma toma de proceso', cause:'Independencia solo nominal: una obstrucción en esa toma deja sin efecto el control y la protección simultáneamente', fix:'Exigir conexión al proceso independiente para el instrumento de seguridad; es un hallazgo de walkdown que debe ir a punch list con prioridad alta'},
+    {symptom:'La función dice ser SIL 2 en el documento pero nunca se ha ejecutado una prueba periódica', cause:'El SIL depende del intervalo de pruebas; sin pruebas la integridad real cae muy por debajo de lo declarado', fix:'Recuperar el plan de pruebas con su intervalo, ejecutar la prueba completa y entregar formalmente el plan a operaciones con registro de recepción'},
+    {symptom:'Después de un disparo el equipo rearranca solo cuando la variable vuelve a rango', cause:'Lógica de enclavamiento sin memoria: no queda enclavada y no exige reset manual', fix:'Corregir la lógica para que el disparo se mantenga hasta reset deliberado, y verificar que el reset no se pueda dar sin visualizar la primera causa'},
+    {symptom:'La matriz causa-efecto entregada tiene causas escritas como texto vago sin valores de ajuste', cause:'Causas redactadas sin tag, sin valor numérico ni retardo, lo que impide ejecutar y firmar una prueba', fix:'Devolver la matriz a ingeniería exigiendo tag, condición, valor con unidades y retardo en cada fila; sin eso no hay protocolo de prueba posible'}
+  ],
+  slang:[
+    {term:'Interlock', translation:'<b>Enclavamiento</b> — lógica que impide o detiene una acción según condiciones de proceso.'},
+    {term:'Permissive', translation:'<b>Permisivo</b> — condición que debe cumplirse antes de permitir un arranque; no detiene lo que ya opera.'},
+    {term:'Trip', translation:'<b>Disparo</b> — acción que detiene algo en marcha al cumplirse una condición.'},
+    {term:'Cause and effect matrix', translation:'<b>Matriz causa-efecto</b> — tabla de causas en filas y acciones en columnas; cada cruce es una prueba.'},
+    {term:'Safety Instrumented System (SIS)', translation:'<b>Sistema instrumentado de seguridad</b> — independiente del control, lleva el proceso a estado seguro.'},
+    {term:'Safety Integrity Level (SIL)', translation:'<b>Nivel de integridad de seguridad</b> — cuánta reducción de riesgo aporta la función completa, no el instrumento.'},
+    {term:'Voting / 2oo3', translation:'<b>Votación</b> — cuántos sensores deben coincidir para ejecutar la acción; dos de tres es el arreglo típico en servicio crítico.'},
+    {term:'Spurious trip', translation:'<b>Disparo espurio</b> — la planta para sin que exista condición real de peligro.'},
+    {term:'Covert / dormant failure', translation:'<b>Falla oculta</b> — la que no se manifiesta hasta que se pide la acción; solo se descubre probando.'},
+    {term:'Proof test', translation:'<b>Prueba periódica</b> — la que revela fallas ocultas; su intervalo sostiene el SIL declarado.'},
+    {term:'Bypass / Override / Inhibit', translation:'<b>Anulación temporal</b> — desactiva un enclavamiento; exige autorización, registro, vigencia y medida compensatoria.'},
+    {term:'First-out / Sequence of events', translation:'<b>Primera causa / secuencia de eventos</b> — qué disparó primero y en qué orden, con estampa de milisegundos.'},
+    {term:'Latching / Reset', translation:'<b>Enclavado / rearme</b> — el disparo se mantiene hasta un reset manual deliberado, nunca automático.'},
+    {term:'Shutdown valve (SDV)', translation:'<b>Válvula de corte de seguridad</b> — abierta o cerrada, operada por el SIS, independiente de la de control.'},
+    {term:'Independent Protection Layer (IPL)', translation:'<b>Capa de protección independiente</b> — vale como capa solo si no comparte sensor, lógica ni elemento final con otra.'}
+  ],
+  qa:[
+    {q:'What is the difference between a permissive and a trip?',
+     a:`A permissive is a condition that must be satisfied before an action is allowed to start. It does not stop anything that is already running, it simply prevents the start. A typical example is that a pump will not start unless its suction valve is confirmed open, or a furnace will not light unless the purge cycle has completed. A trip is the opposite situation: it stops something that is already in operation because a condition has been exceeded, for instance low low level stopping a pump or high high vibration stopping a compressor. The practical reason this distinction matters is that it tells you where to look. If a piece of equipment will not start, you go through the permissive list. If equipment stopped by itself, you look for the trip that acted and its first cause. They are two different investigations, and asking which one you are dealing with saves a lot of time.`},
+    {q:'Explain how you would use a cause and effect matrix during commissioning.',
+     a:`The matrix has causes as rows and effects as columns, and a mark at each intersection where that cause produces that action. For commissioning, every mark in the matrix is one test that has to be executed and signed. So the first thing I do is count the marks, because that gives me the real size of the testing campaign, not the number of instruments. Then I check that each cause is properly written, meaning it has a tag, a condition, a set point with units and any time delay. If a row just says low level with no number, no test can be written from it and it goes back to engineering. During execution I prefer to work column by column where possible, because that way I can verify everything that closes a given valve in one setup, which is far more efficient than moving from instrument to instrument.`},
+    {q:'What does SIL actually mean, and what is the most common misunderstanding?',
+     a:`SIL stands for Safety Integrity Level and it measures how much you can rely on a safety function to act when it is demanded. Each level is an order of magnitude of risk reduction, so SIL 1 is between ten and a hundred times, SIL 2 between a hundred and a thousand, and so on. The most common misunderstanding is treating SIL as a property of an instrument. It is a property of the whole function, from sensor through logic to final element, and the chain is only as good as its weakest link. A SIL 3 certified transmitter connected to a valve nobody ever tests does not give you a SIL 3 function. The second misunderstanding is thinking SIL is permanent. It depends on the proof test interval, so a function that stopped being tested no longer delivers the integrity its documentation claims.`},
+    {q:'Why would you choose two out of three voting instead of a single sensor?',
+     a:`A single sensor gives you no defence against its own failure. If it fails covertly you have no protection at all, and if it fails towards the safe side it trips the plant for no reason. Two out of three solves both problems at once. A sensor that drifts or fails ends up in the minority, so it does not trip anything, which keeps spurious trips down. But if two agree, the action still executes, so protection is maintained. It also lets you take one transmitter out for maintenance without losing the function. The thing I always check is that there is a discrepancy alarm between the three channels, because without it a failed sensor sits in the minority unnoticed and you quietly degrade to two out of two without anyone knowing.`},
+    {q:'How do you manage safety system bypasses on a project?',
+     a:`Bypasses are genuinely necessary, for testing during commissioning, for start up conditions where the protection does not yet make sense, and for changing a transmitter with the plant running. The risk is not the bypass itself, it is that it stays in place after the reason for it has gone. That pattern appears in a lot of major incident reports. So I insist on four things. There has to be a named authorisation from someone with the authority to give it. It has to be recorded in a register visible from the control room, not in somebody's notebook. It has to have an expiry date. And while it is active there must be a compensating measure, normally an operator watching that variable with written instructions on what to do. The test of whether a bypass system is actually managed is simple: ask anyone on shift what bypasses are active right now and since when. If nobody can answer in a minute, it is not managed.`},
+    {q:'How do you properly test an interlock before handover?',
+     a:`There are three levels and only the deepest one counts as handover. You can force the point in the logic, which proves the configuration and nothing else. You can inject signal at the transmitter with a calibrator and drive it across the set point, which proves the wiring, the card, the scaling and the logic, and that is a proper safety loop check. But what gets signed off is the full functional test, where you create the real condition at the primary element, lower the level, heat the sensor, whatever applies, and then verify that the final element physically moves to its safe position, timing the whole response. The part people most often skip is carrying the test all the way to the valve. An interlock verified only to the output card is not verified, because the valve can be seized, wrongly installed or with its air isolated while the logic works perfectly and moves nothing.`},
+    {q:'Why is reset after a trip always manual?',
+     a:`Two reasons. The practical one is that if reset were automatic, an instrument oscillating around its set point would start and stop the equipment repeatedly, which is damaging in itself. The deeper reason is that the trip happened because something went wrong, and somebody needs to look at what it was before the equipment runs again. The manual reset is the compulsory moment of thinking. That is also why a reset that can be given from a screen without seeing the first cause is poor design, because it turns a decision into a reflex. In commissioning I check that the logic latches properly and that the reset cannot be given blind.`}
+  ]
+},
+{
+  id:'m25',
+  num:'25',
+  label:'El Plano en la Mano: Casos de Terreno',
+  navDesc:'Walkdown, red-line, hallazgos y cómo se defiende un plano',
+  title:'El Plano en la Mano: Walkdown, Hallazgos y Casos Reales de Terreno',
+  subtitle:'Un P&ID en la oficina es un documento. En terreno es una herramienta de trabajo y, muchas veces, una hipótesis que hay que verificar. Cómo se recorre una planta con el plano, qué se marca y cómo, los hallazgos que aparecen una y otra vez, cómo se escribe un punch que se puede cerrar, y cómo se defiende lo que encontraste en la reunión donde a nadie le conviene que tengas razón.',
+  theory:`
+    <div class="theory-section">
+      <h3>0. El Plano Dice lo que Debería Haber, No lo que Hay</h3>
+      <p>Es la frase más útil de este módulo. Un P&ID representa la <strong>intención de diseño</strong>. Lo construido se le parece bastante, casi siempre, pero nunca es idéntico: hubo interferencias en montaje, cambios de última hora, materiales que no llegaron, decisiones tomadas en obra que nadie documentó.</p>
+      <p>Quien asume que el plano es la realidad comete el error de origen del comisionamiento: planifica pruebas sobre un sistema que no existe tal como lo imagina. Quien asume que el plano no sirve comete el error contrario y se queda sin referencia. La postura correcta está en el medio: <strong>el plano es la hipótesis, el terreno es el dato</strong>, y el trabajo consiste en cerrar la distancia entre los dos de forma documentada.</p>
+      <p>Esto cambia también cómo se contesta en una entrevista. Cuando te preguntan cómo usas un P&ID, la respuesta que distingue a quien estuvo en planta es esta: lo uso para saber qué buscar, y después verifico.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>1. El Walkdown: Método, No Paseo</h3>
+      <p>Un walkdown es un recorrido sistemático de un sistema con su plano en la mano, verificando elemento por elemento. Sistemático es la palabra importante: se recorre <strong>siguiendo la línea</strong>, de un extremo al otro, y no saltando a lo que llama la atención.</p>
+      <p>Se prepara antes de salir. Se imprime el P&ID del sistema completo, se marca el límite de lo que se va a recorrer, y se lleva lápiz de color, cámara y algo para anotar hallazgos. Se recorre con alguien que conozca el área, idealmente el operador que va a manejar ese sistema: aporta contexto y de paso se lo está formando.</p>
+      <p>Se verifica, en este orden: que el <strong>equipo exista</strong> y su placa coincida con el tag; que las <strong>líneas</strong> conecten lo que el plano dice; que cada <strong>válvula</strong> esté donde corresponde, del tipo correcto y con el sentido correcto; que los <strong>instrumentos</strong> estén instalados, orientados y accesibles; y que existan <strong>venteos, drenajes y puntos de prueba</strong>.</p>
+      <p>Lo que no se verifica en un walkdown: funcionamiento. Eso viene después. Un walkdown contesta <em>está y es lo que dice ser</em>, no <em>funciona</em>.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>2. Red-Line y As-Built</h3>
+      <p><strong>Red-line</strong> es el plano marcado a mano durante el recorrido, con la diferencia entre lo dibujado y lo encontrado. Se marca en rojo lo que hay que quitar y en otro color lo que hay que agregar, con una nota breve al margen. Es un documento de trabajo, legible y fechado, con el nombre de quien lo levantó.</p>
+      <p><strong>As-built</strong> es el plano formalmente actualizado para reflejar lo construido, emitido con número de revisión. Nace de los red-line pero pasa por ingeniería y por control documental.</p>
+      <p>La confusión entre ambos causa problemas reales. Un red-line no es un plano válido: no se usa para operar ni para diseñar una modificación. Y un as-built que nunca incorporó los red-line es peor que no tener plano, porque la gente confía en él.</p>
+      <p>Regla de terreno: <strong>el red-line se levanta el mismo día</strong>. Lo que se deja para anotar después se anota mal o no se anota.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>3. Caso: la Válvula de Retención Montada al Revés</h3>
+      <p>Es el hallazgo clásico y aparece en casi todas las obras. La retención tiene una flecha fundida en el cuerpo y hay que leerla contra el sentido real del flujo, no contra el que uno supone.</p>
+      <p>Por qué ocurre: en montaje la pieza es simétrica a la vista rápida, la flecha es pequeña y a veces queda del lado de abajo o contra una estructura. Por qué importa: si está al revés, bloquea el flujo normal o no impide el inverso, y en ambos casos el síntoma aparece recién al arrancar, cuando el equipo está cerrado y el andamio desarmado.</p>
+      <p>Cómo se verifica bien: se lee la flecha <strong>físicamente</strong>, no la posición aparente, y se contrasta con el sentido de flujo del plano. Si la flecha no se ve porque quedó contra una estructura, eso ya es un hallazgo en sí mismo: no se puede verificar lo que no se puede ver.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>4. Caso: el Instrumento que Está en el Plano y No en Terreno</h3>
+      <p>Recorres la línea buscando un PT que el plano muestra claramente y no está. Antes de levantar el hallazgo conviene descartar tres cosas, en este orden.</p>
+      <p>Primero, <strong>que no esté en otra parte</strong>: a veces se trasladó unos metros por interferencia y nadie actualizó el plano. Se busca aguas arriba y aguas abajo antes de concluir.</p>
+      <p>Segundo, <strong>que no esté pendiente de entrega</strong>: puede estar comprado, bodegado y sin instalar. Eso no es un error de diseño, es un avance de obra. Son dos hallazgos distintos y van a listas distintas.</p>
+      <p>Tercero, <strong>que no haya sido eliminado por un cambio aprobado</strong> que no llegó al plano. Esto se verifica contra el registro de cambios del proyecto.</p>
+      <p>Solo después de los tres se escribe el hallazgo, y se escribe con lo que se verificó: <em>PT-205 no encontrado en terreno; buscado 15 m aguas arriba y abajo; no figura en bodega; sin cambio aprobado asociado</em>. Esa redacción nadie la puede devolver.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>5. Caso: la Línea que No Coincide</h3>
+      <p>El plano muestra que la línea va del equipo A al C y en terreno pasa por B. Es más frecuente de lo que parece, sobre todo en servicios auxiliares que se montaron al final y se resolvieron en obra.</p>
+      <p>Este hallazgo importa más que un instrumento faltante porque <strong>cambia el sistema</strong>: cambia qué se aísla con qué válvula, qué alcanza una prueba hidrostática, qué se despresuriza al abrir un punto, y a veces cambia la clasificación de la línea. Un bloqueo que en el plano aísla un equipo, en terreno puede no aislarlo.</p>
+      <p>Cuando aparece algo así, la verificación se amplía: no se marca solo ese tramo, se recorre todo lo que depende de él. Un error de ruteo rara vez viene solo.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>6. Caso: Falta el Drenaje</h3>
+      <p>El plano no muestra drenaje en el punto bajo de una línea, o lo muestra y en terreno no está. Es el hallazgo que más se subestima y el que más se paga después.</p>
+      <p>Sin drenaje, esa línea no se puede vaciar de forma controlada. En la práctica significa que alguien va a terminar aflojando una brida para vaciarla, derramando el contenido sobre el piso y sobre quien esté debajo. En servicios calientes o peligrosos es directamente un riesgo de quemadura o de exposición.</p>
+      <p>Hay una variante igual de común: el drenaje existe pero está <strong>inaccesible</strong>, a cuatro metros de altura sin plataforma, o detrás de una cañería montada después. Un drenaje al que no se llega no es un drenaje. Lo mismo vale para venteos, puntos de prueba y manómetros: <strong>accesibilidad es parte de la verificación</strong>, no un detalle estético.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>7. Caso: el Lazo que Quedó en Manual</h3>
+      <p>Pasa el arranque y semanas después alguien nota que un lazo lleva todo ese tiempo en manual, con un operador ajustando la salida a mano. Nadie lo reportó porque la planta funcionaba.</p>
+      <p>Un lazo en manual de forma permanente no es una preferencia operativa: es <strong>un defecto sin reportar</strong>. Siempre hay una causa, y casi siempre es una de cuatro: la sintonía es tan mala que en automático oscila; la acción está invertida; el elemento final tiene tanta histéresis que el lazo no se estabiliza; o el transmisor no es confiable y el operador dejó de creerle.</p>
+      <p>La pregunta correcta no es por qué está en manual, es <strong>qué pasó el día que lo pusieron en manual</strong>. Esa conversación con el operador suele resolver el caso en cinco minutos, y es información que no está en ningún documento.</p>
+      <p>Para el comisionamiento esto tiene una consecuencia clara: la entrega de un lazo incluye demostrar que <strong>controla en automático</strong> en condiciones de operación. Un lazo entregado en manual no está entregado.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>8. Cómo se Escribe un Hallazgo que se Puede Cerrar</h3>
+      <p>Un hallazgo mal escrito genera discusiones y no se cierra nunca. Uno bien escrito tiene cinco partes: <strong>dónde</strong> con tag y ubicación física; <strong>qué se encontró</strong> en términos verificables; <strong>contra qué documento</strong> y su revisión; <strong>por qué importa</strong>, en consecuencia de operación o seguridad; y <strong>qué se pide</strong> concretamente.</p>
+      <p>Mal escrito: <em>falta instrumentación en la línea de descarga</em>. Bien escrito: <em>PI-312 indicado en P&ID rev. C no instalado en descarga de P-301; se requiere para verificar presión durante prueba de rendimiento y para diagnóstico en operación; se solicita instalación antes de la prueba funcional de la bomba</em>.</p>
+      <p>Hay dos vicios opuestos que conviene evitar. El primero es <strong>escribir la solución en vez del hallazgo</strong>: tu trabajo es describir la desviación con precisión, y la solución técnica puede ser otra mejor que la que se te ocurrió. El segundo es <strong>escribir sin consecuencia</strong>: un hallazgo sin impacto declarado se prioriza al final y muere ahí.</p>
+      <p>Y una recomendación práctica: <strong>una foto por hallazgo</strong>, con algo que dé escala y que muestre el tag. Una foto cierra discusiones que diez líneas de texto no cierran.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>9. Priorizar: No Todo Hallazgo es Igual</h3>
+      <p>Un punch list sin prioridades es una lista que nadie usa. La categorización que funciona tiene tres niveles y un criterio claro para cada uno.</p>
+      <p><strong>Impide arrancar</strong>: sin esto no se puede energizar, presurizar o poner en marcha el sistema con seguridad. Falta una PSV, una protección no probada, un instrumento de disparo ausente. Es bloqueante y se discute con esa palabra.</p>
+      <p><strong>Impide operar bien</strong>: se puede arrancar, pero el sistema no es operable de forma sostenible. Un drenaje faltante, un manómetro inaccesible, un lazo sin sintonizar. Se cierra antes de la entrega definitiva.</p>
+      <p><strong>Observación</strong>: no afecta operación ni seguridad. Una etiqueta mal escrita, pintura, un soporte estético. Se cierra cuando se pueda.</p>
+      <p>El criterio con el que se defiende una prioridad no es la opinión: es <strong>la consecuencia</strong>. Si puedes decir qué pasa concretamente si eso no se corrige, la prioridad se sostiene sola.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>10. La Reunión Donde se Defiende el Hallazgo</h3>
+      <p>Llega el momento en que hay presión de plazo y alguien propone cerrar hallazgos para avanzar. Es una situación normal, no un conflicto personal, y conviene manejarla con método.</p>
+      <p>Lo primero: <strong>separar lo bloqueante de lo demás</strong>. Si llevas veinte hallazgos y defiendes los veinte con la misma intensidad, pierdes los veinte. Si defiendes tres con argumentos sólidos y cedes el resto a una lista posterior, normalmente ganas los tres.</p>
+      <p>Lo segundo: <strong>hablar en consecuencias, no en incumplimientos</strong>. Decir <em>esto no cumple la especificación</em> invita a discutir la especificación. Decir <em>si arrancamos sin esto, el escenario que queda sin proteger es este y esta es la consecuencia</em> cambia la conversación de documental a técnica, que es donde tienes razón.</p>
+      <p>Lo tercero: <strong>dejar registro de lo que se decide</strong>. Si se acuerda arrancar con un hallazgo abierto, eso se escribe, con quién lo autorizó, qué medida compensatoria queda y hasta cuándo. No es para protegerse: es para que exista. Un riesgo aceptado y escrito se gestiona; uno aceptado de palabra desaparece.</p>
+      <p>Y una última cosa que conviene tener clara de antemano: hay un umbral, pequeño, donde la respuesta correcta es sostener la posición aunque incomode. Las protecciones no probadas están en ese umbral. Todo lo demás se negocia.</p>
+    </div>
+
+    <div class="theory-section">
+      <h3>11. Qué Entrega un Sistema de Verdad</h3>
+      <p>Al final del recorrido, un sistema entregado tiene cuatro cosas, y vale la pena saberlas de memoria porque es la estructura de cualquier respuesta sobre comisionamiento.</p>
+      <p><strong>Uno</strong>: lo construido coincide con lo documentado, con los red-line levantados y en camino a as-built. <strong>Dos</strong>: cada lazo verificado de extremo a extremo, desde el elemento primario hasta el elemento final, y controlando en automático. <strong>Tres</strong>: cada protección probada funcionalmente hasta ver moverse la válvula, firmada, con su plan de pruebas periódicas entregado a operaciones. <strong>Cuatro</strong>: los hallazgos abiertos listados, priorizados y con responsable y fecha.</p>
+      <p>Lo que no se entrega es una planta perfecta, porque no existe. Se entrega una planta <strong>cuyo estado real es conocido y está escrito</strong>. Esa es la diferencia entre un sistema entregado y un sistema abandonado con la gente adentro.</p>
+    </div>
+  `,
+  failures:[
+    {symptom:'El sistema no se comporta como el plano indica y nadie entiende por qué', cause:'El plano refleja la intención de diseño y no lo construido: hubo cambios en obra que nunca llegaron al documento', fix:'Hacer walkdown del sistema completo siguiendo la línea, levantar red-line el mismo día y tramitar la actualización a as-built antes de planificar pruebas'},
+    {symptom:'Una bomba nueva entrega caudal muy por debajo de lo esperado desde el primer arranque', cause:'Válvula de retención montada en sentido contrario: la flecha del cuerpo no se contrastó con el sentido real de flujo', fix:'Verificar físicamente la flecha fundida en el cuerpo de cada retención durante el walkdown; si la flecha no es visible por su posición, levantar hallazgo por imposibilidad de verificación'},
+    {symptom:'Durante la prueba hidrostática se presuriza un equipo que no debía quedar incluido', cause:'El ruteo real de la línea difiere del plano, de modo que el bloqueo previsto no aísla lo que se creía', fix:'Verificar en terreno el recorrido completo de la línea y los límites reales de aislamiento antes de definir el alcance de la prueba, ampliando la verificación a todo lo que dependa de ese tramo'},
+    {symptom:'Para vaciar una línea el personal afloja una brida y derrama el contenido al piso', cause:'Ausencia de drenaje en el punto bajo, o drenaje existente pero inaccesible sin plataforma', fix:'Incluir accesibilidad en la verificación de venteos, drenajes y puntos de prueba; un drenaje al que no se llega se levanta como hallazgo igual que uno ausente'},
+    {symptom:'Semanas después del arranque se descubre un lazo operando en manual de forma permanente', cause:'Defecto no reportado: sintonía inservible, acción invertida, histéresis del elemento final o transmisor poco confiable', fix:'Preguntar al operador qué ocurrió el día que lo pasaron a manual, corregir la causa de fondo y exigir que la entrega del lazo demuestre control en automático en condiciones de operación'},
+    {symptom:'Un hallazgo levantado hace meses sigue abierto y en cada reunión se vuelve a discutir', cause:'Redacción vaga sin tag, sin referencia documental ni consecuencia declarada, lo que impide decidir y cerrar', fix:'Reescribir con las cinco partes: dónde, qué se encontró, contra qué documento y revisión, por qué importa y qué se solicita; agregar una foto que muestre el tag'},
+    {symptom:'El punch list tiene doscientos puntos y nadie sabe por dónde empezar', cause:'Lista sin priorizar: todo aparece con la misma importancia y por lo tanto nada es urgente', fix:'Clasificar en impide arrancar, impide operar bien y observación, defendiendo cada prioridad con la consecuencia concreta de no corregirla'},
+    {symptom:'Se arranca con hallazgos abiertos y después nadie recuerda que se aceptaron ni bajo qué condiciones', cause:'Aceptación verbal sin registro de autorizante, medida compensatoria ni plazo', fix:'Dejar escrito todo riesgo aceptado con nombre de quien autoriza, medida compensatoria vigente y fecha de cierre; un riesgo aceptado de palabra deja de existir'},
+    {symptom:'Un instrumento figura en el plano y no se encuentra en terreno, y el hallazgo se devuelve por incompleto', cause:'Se levantó sin descartar traslado por interferencia, pendiente de instalación o eliminación por cambio aprobado', fix:'Antes de escribir, buscar aguas arriba y abajo, verificar bodega y revisar el registro de cambios; luego redactar el hallazgo incluyendo lo que se descartó'},
+    {symptom:'El operador que recibe la planta no sabe operar la mitad de los sistemas que se le entregan', cause:'Walkdowns ejecutados sin participación de operaciones, perdiendo la única instancia natural de formación en terreno', fix:'Recorrer cada sistema con el operador que lo va a manejar; aporta contexto que no está en ningún plano y llega a la entrega conociendo el sistema'}
+  ],
+  slang:[
+    {term:'Walkdown / Field verification', translation:'<b>Recorrido de verificación</b> — revisar en terreno, con el plano, que lo construido coincide con lo dibujado.'},
+    {term:'Red-line', translation:'<b>Plano marcado a mano</b> — documento de trabajo con las diferencias encontradas, fechado y firmado.'},
+    {term:'As-built', translation:'<b>Plano conforme a obra</b> — emitido formalmente con revisión, refleja lo realmente construido.'},
+    {term:'Punch list', translation:'<b>Lista de pendientes</b> — hallazgos con responsable, prioridad y fecha de cierre.'},
+    {term:'Showstopper', translation:'<b>Bloqueante</b> — impide arrancar; la palabra que se usa para defender una prioridad alta.'},
+    {term:'Carry-over', translation:'<b>Pendiente arrastrado</b> — lo que se acepta dejar abierto al arranque, con medida compensatoria.'},
+    {term:'Tag verification', translation:'<b>Verificación de etiquetado</b> — que la placa del equipo coincide con el tag del plano.'},
+    {term:'Accessibility', translation:'<b>Accesibilidad</b> — poder llegar a operar o leer el elemento; parte de la verificación, no un detalle.'},
+    {term:'Line walk', translation:'<b>Recorrido de línea</b> — seguir una línea de extremo a extremo sin saltarse tramos.'},
+    {term:'Mark-up', translation:'<b>Marcado</b> — anotación sobre el plano durante el recorrido.'},
+    {term:'Management of change (MOC)', translation:'<b>Gestión del cambio</b> — el registro contra el que se verifica si una diferencia fue aprobada.'},
+    {term:'Handover / Turnover package', translation:'<b>Paquete de entrega</b> — documentación con la que un sistema se entrega a operaciones.'},
+    {term:'Loop folder', translation:'<b>Carpeta de lazo</b> — todo lo del lazo junto: hoja de datos, calibración, loop check y pruebas.'},
+    {term:'Field change', translation:'<b>Cambio en obra</b> — decisión tomada durante el montaje; si no llega al plano, se vuelve un hallazgo futuro.'}
+  ],
+  qa:[
+    {q:'How do you use a P&ID when you are out in the field?',
+     a:`The key idea is that the P&ID tells you what should be there, not what is there. It represents design intent, and what was actually built is usually close but never identical, because of interferences during erection, late changes, materials that did not arrive and decisions taken on site that nobody documented. So I use the drawing to know what to look for, and then I verify. I walk the system systematically, following the line from one end to the other rather than jumping to whatever catches my eye, and I check that the equipment exists and its nameplate matches the tag, that lines connect what the drawing says, that each valve is the right type in the right place and the right orientation, that instruments are installed, oriented and accessible, and that vents, drains and test points exist. What I do not check in a walkdown is whether things work. That comes later. A walkdown answers whether it is there and is what it claims to be.`},
+    {q:'What is the difference between a red-line and an as-built drawing?',
+     a:`A red-line is the drawing marked up by hand during the walkdown, showing the difference between what is drawn and what was found, normally with removals in red and additions in another colour, with short notes in the margin, dated and signed by whoever raised it. It is a working document. An as-built is the drawing formally updated to reflect what was built, issued with a revision number through engineering and document control. Confusing them causes real problems. A red-line is not a valid drawing, so you do not operate from it or design a modification on it. And an as-built that never absorbed the red-lines is worse than having no drawing at all, because people trust it. My rule in the field is that red-lines get raised the same day, because anything left to write up later gets written up badly or not at all.`},
+    {q:'You find an instrument on the drawing that is not in the field. What do you do?',
+     a:`I rule out three things before I raise anything. First, that it has not simply been moved, because sometimes it was relocated a few metres due to an interference and nobody updated the drawing, so I look upstream and downstream before concluding. Second, that it is not simply pending installation, because it may be purchased and sitting in the warehouse, which is a progress issue and not a design error, and those are two different findings that go on two different lists. Third, that it was not deleted by an approved change that never reached the drawing, which I check against the project change register. Only then do I write it up, and I include what I ruled out, something like not found in the field, searched fifteen metres upstream and downstream, not in warehouse, no approved change associated. Written like that, nobody sends it back.`},
+    {q:'How do you write a finding so that it actually gets closed?',
+     a:`Five parts. Where, with the tag and the physical location. What was found, in verifiable terms. Against which document and revision. Why it matters, expressed as an operational or safety consequence. And what is being requested. So instead of writing that instrumentation is missing on the discharge line, I write that PI-312 shown on P&ID revision C is not installed on the discharge of P-301, that it is needed to verify pressure during the performance test and for diagnosis in operation, and that installation is requested before the pump functional test. I avoid two opposite mistakes. One is writing the solution instead of the finding, because my job is to describe the deviation precisely and the right technical fix may not be the one I thought of. The other is writing without a consequence, because a finding with no stated impact gets prioritised last and dies there. And I take one photo per finding, with something for scale and showing the tag.`},
+    {q:'A loop has been running in manual for weeks. How do you approach that?',
+     a:`A loop permanently in manual is not an operating preference, it is an unreported defect. There is always a cause and it is nearly always one of four: the tuning is so poor that it oscillates in automatic, the action is reversed, the final element has so much hysteresis that the loop never settles, or the transmitter is unreliable and the operator stopped believing it. The most useful question is not why it is in manual but what happened on the day they put it in manual, and that conversation with the operator usually solves it in five minutes, because it is information that exists in no document. For commissioning the consequence is clear: handing over a loop includes demonstrating that it controls in automatic under operating conditions. A loop handed over in manual has not been handed over.`},
+    {q:'There is schedule pressure and you are asked to close findings so the project can move. How do you handle it?',
+     a:`It is a normal situation, not a personal conflict, and it needs method. First I separate the blocking items from everything else, because if I bring twenty findings and defend all twenty with the same intensity I lose all twenty, whereas if I defend three with solid arguments and move the rest to a later list, I usually win the three. Second I talk in consequences rather than non compliance. Saying this does not meet the specification invites a discussion about the specification. Saying that if we start without this, the scenario left unprotected is this one and the consequence is that, moves the conversation from documentary to technical, which is where I am right. Third, whatever is decided gets recorded, including who authorised starting with an open finding, what compensating measure applies and until when. And I am clear in advance that there is a small set of items where the right answer is to hold the position even if it is uncomfortable. Untested safety functions are in that set. Everything else is negotiable.`},
+    {q:'What does a properly handed over system look like?',
+     a:`Four things. One, what was built matches what is documented, with red-lines raised and on their way to as-built. Two, every loop verified end to end, from primary element through to final element, and controlling in automatic. Three, every protection functionally tested all the way to seeing the valve move, signed off, with its periodic proof test plan formally handed to operations. Four, open findings listed, prioritised, with an owner and a date. What you do not hand over is a perfect plant, because there is no such thing. You hand over a plant whose real condition is known and written down. That is the difference between a system that has been handed over and a system that has been abandoned with people inside it.`}
+  ]
 }
 ];
 
@@ -4825,6 +5116,67 @@ m23:{
     {q:'Nombra los errores que más se repiten al dibujar un P&ID y por qué cada uno importa.',
      a:'Los que veo una y otra vez: <b>válvula de control en la succión de una bomba</b>, que es el más grave porque hace cavitar y destruye el impulsor. <b>Olvidar venteos y drenajes</b>, que invalida la prueba hidrostática y deja la línea sin poder vaciar. <b>Lazos incompletos</b>, con transmisor pero sin elemento final dibujado. <b>Numeración cruzada</b> entre instrumentos del mismo lazo. <b>No escribir la falla segura</b>, que es justamente el dato que convierte el plano en un documento de seguridad. <b>Bomba sin retención</b>, que la hace girar al revés al parar. <b>Olvidar el caudal mínimo</b>. <b>Protecciones compartiendo vía con el control</b>, lo que anula la independencia que les da sentido, porque un solo fallo se lleva las dos. <b>Reducción concéntrica en succión</b>, que deja bolsa de aire antes del impulsor. Y <b>equipo sin posibilidad de aislamiento</b>, que convierte cualquier mantenimiento en una parada de unidad y hace imposible escribir un permiso de trabajo decente.',
      check:['Al menos siete errores','Dar la consecuencia de cada uno, no solo el nombre','Identificar cuál es el más grave y por qué','Conectar el aislamiento con el permiso de trabajo']}
+  ]
+}
+,
+
+m24:{
+  prereq:'Módulos 05, 21 y 22, y el Taller de P&ID completo hasta el nivel 4. Este módulo asume que ya reconoces un rombo y una letra doblada en el plano.',
+  objectives:[
+    'Distinguir un permisivo de un disparo y saber qué investigar en cada caso.',
+    'Leer y escribir una matriz causa-efecto con causas que permitan ejecutar una prueba.',
+    'Explicar qué mide un SIL y por qué es propiedad de la función completa, no del instrumento.',
+    'Justificar una votación 1oo1, 1oo2 o 2oo3 según el riesgo de falla oculta y de disparo espurio.',
+    'Administrar un bypass de seguridad con autorización, registro, vigencia y medida compensatoria.',
+    'Probar un enclavamiento hasta ver moverse el elemento final, y entregar su plan de pruebas periódicas.'
+  ],
+  quick:'Control y seguridad van <b>separados</b> para que una falla no se lleve las dos. <b>Permisivo</b> impide arrancar; <b>disparo</b> detiene lo que anda. La <b>matriz causa-efecto</b> es filas de causas por columnas de acciones, y <b>cada cruce es una prueba</b>; una causa sirve solo si trae tag, condición, valor con unidades y retardo. El <b>SIL</b> mide reducción de riesgo de la <b>función completa</b> — sensor, lógica y elemento final — y se pierde si se deja de probar. <b>2oo3</b> es el arreglo preferido en servicio crítico porque evita el disparo espurio sin perder protección, pero exige <b>alarma de discrepancia</b> o la redundancia se degrada en silencio. Un <b>bypass</b> necesita autorización nominal, registro visible, fecha de término y medida compensatoria. El <b>reset es siempre manual</b>, porque alguien tiene que mirar qué pasó. Y un enclavamiento no está probado hasta que <b>la válvula se movió</b>.',
+  feynman:[
+    {q:'Explica la diferencia entre un permisivo y un disparo, y por qué importa en terreno.',
+     a:'Un <b>permisivo</b> es una condición que debe cumplirse antes de permitir que algo arranque: la bomba no parte si la succión está cerrada, el horno no enciende si no se hizo el barrido. No detiene nada, impide empezar. Un <b>disparo</b> detiene algo que ya está andando porque se cruzó una condición. La diferencia importa porque define qué investigar: si un equipo <b>no arranca</b>, reviso la lista de permisivos; si un equipo <b>se detuvo solo</b>, busco el disparo que actuó y su primera causa. Son dos investigaciones distintas y preguntarme cuál de las dos es me ahorra horas. Un detalle que confunde: pueden compartir el mismo instrumento — el nivel bajo puede ser permisivo de arranque y disparo de operación — y aun así son enclavamientos distintos.',
+     check:['Definir cada uno con un ejemplo','Decir que el permisivo no detiene, impide empezar','Explicar que determina qué se investiga','Mencionar que pueden compartir instrumento']},
+    {q:'¿Qué es el SIL y cuáles son los dos malentendidos más comunes?',
+     a:'SIL mide <b>cuánto puedo confiar</b> en que la función de seguridad actúe cuando se le pida, en escalones de un orden de magnitud: SIL 1 reduce el riesgo entre 10 y 100 veces, SIL 2 entre 100 y 1.000, SIL 3 entre 1.000 y 10.000. El primer malentendido es creer que es una propiedad del <b>instrumento</b>: es de la <b>función completa</b>, sensor más lógica más elemento final, y la cadena vale lo que su eslabón más débil — un transmisor certificado conectado a una válvula que nadie prueba no da la función que dice el papel. El segundo es creer que es <b>permanente</b>: depende del intervalo de pruebas, así que una función que dejó de probarse ya no entrega la integridad declarada aunque el documento siga firmado.',
+     check:['Decir que mide confiabilidad de la acción, no gravedad del peligro','Dar los órdenes de magnitud','Explicar que es de la función completa','Explicar que se pierde sin pruebas periódicas']},
+    {q:'¿Por qué 2oo3 y no un solo sensor? ¿Y qué hay que vigilar?',
+     a:'Un solo sensor me deja sin defensa contra su propia falla: si falla oculto no tengo protección, y si falla al lado seguro para la planta sin motivo. <b>2oo3</b> resuelve las dos cosas: un sensor que se desvía queda en <b>minoría</b> y no dispara nada, lo que baja los disparos espurios; pero si dos coinciden la acción se ejecuta igual, así que la protección se mantiene. Además permite sacar uno a mantenimiento sin quedarme sin función. Lo que hay que vigilar es la <b>alarma de discrepancia</b> entre canales: sin ella, el sensor que falló se queda callado en minoría y la redundancia se degrada en silencio hasta quedar en 2oo2 sin que nadie se entere.',
+     check:['Nombrar los dos riesgos del 1oo1','Explicar por qué 2oo3 baja el disparo espurio','Explicar que mantiene la protección','Mencionar la alarma de discrepancia']},
+    {q:'¿Cómo se prueba de verdad un enclavamiento antes de entregarlo?',
+     a:'Hay tres niveles y solo el último se entrega. <b>Forzar el punto en la lógica</b> prueba la configuración y nada más; sirve en etapas tempranas. <b>Inyectar señal</b> con un calibrador cruzando el punto de ajuste prueba cableado, tarjeta, escalamiento y lógica: es el loop check de seguridad. Lo que se firma es la <b>prueba funcional completa</b>: provoco la condición real en el elemento primario y verifico que <b>el elemento final se mueva físicamente</b> a su posición segura, cronometrando el tiempo total. Lo que más se descuida es justamente eso: un enclavamiento verificado solo hasta la salida de la tarjeta no está verificado, porque la válvula puede estar trabada, mal instalada o con el aire cerrado mientras la lógica funciona perfecto y no mueve nada.',
+     check:['Nombrar los tres niveles','Decir cuál se entrega firmado','Insistir en llegar hasta la válvula','Mencionar el cronometraje del tiempo de respuesta']},
+    {q:'¿Cómo se administra un bypass de seguridad y por qué es tan delicado?',
+     a:'El bypass hace falta de verdad: para probar en comisionamiento, para arrancar donde la protección aún no tiene sentido, para cambiar un transmisor con la planta andando. Lo delicado no es ponerlo, es que <b>quede</b>: el patrón que aparece en los informes de accidentes es siempre el mismo — se pone por una razón válida, se resuelve el asunto y nadie lo saca. Por eso exijo cuatro cosas: <b>autorización nominal</b> de quien tiene atribución, <b>registro</b> en un listado visible desde la sala, <b>vigencia</b> con fecha de término, y una <b>medida compensatoria</b> mientras dura, normalmente alguien vigilando esa variable con instrucción escrita. La prueba de si el sistema está administrado es preguntar en cualquier turno qué bypasses hay activos y desde cuándo: si nadie contesta en un minuto, no lo está.',
+     check:['Reconocer que el bypass es necesario','Nombrar el patrón de los accidentes','Dar las cuatro exigencias','Dar la pregunta de verificación']}
+  ]
+},
+
+m25:{
+  prereq:'Módulos 05, 21, 23 y 24, y conviene traer el Taller de P&ID completo. Este módulo es la salida a terreno de todo lo anterior.',
+  objectives:[
+    'Tratar el P&ID como hipótesis a verificar y no como descripción de la realidad.',
+    'Ejecutar un walkdown sistemático siguiendo la línea y con el operador del sistema.',
+    'Distinguir red-line de as-built y levantar el marcado el mismo día.',
+    'Reconocer los hallazgos recurrentes: retención invertida, instrumento ausente, ruteo distinto, drenaje faltante, lazo en manual.',
+    'Escribir hallazgos con las cinco partes y priorizarlos por consecuencia.',
+    'Defender lo bloqueante en una reunión con presión de plazo y dejar registro de lo que se acepta.'
+  ],
+  quick:'El plano dice <b>lo que debería haber</b>, no lo que hay: es la hipótesis, el terreno es el dato. El <b>walkdown</b> se hace siguiendo la línea de extremo a extremo, con el operador del sistema, y verifica existencia, tipo, sentido, orientación y <b>accesibilidad</b> — no funcionamiento. El <b>red-line</b> se levanta el mismo día y no es un plano válido; el <b>as-built</b> es la emisión formal. Hallazgos que se repiten: <b>retención al revés</b> (leer la flecha del cuerpo, no la posición aparente), instrumento ausente (descartar traslado, bodega y cambio aprobado <b>antes</b> de escribir), ruteo distinto (cambia qué aísla cada bloqueo), <b>drenaje faltante o inaccesible</b>, y <b>lazo en manual</b>, que es un defecto sin reportar. Un hallazgo cerrable tiene cinco partes: dónde, qué, contra qué documento, por qué importa y qué se pide — más una foto con el tag. Se prioriza por <b>consecuencia</b>, y en la reunión se defienden pocos con argumento en vez de todos con insistencia. Lo que se entrega no es una planta perfecta: es una planta <b>cuyo estado real está escrito</b>.',
+  feynman:[
+    {q:'¿Cómo usas un P&ID en terreno y en qué se diferencia de usarlo en oficina?',
+     a:'La idea central es que el plano dice <b>lo que debería haber</b>, no lo que hay: representa la intención de diseño, y lo construido se le parece pero nunca es idéntico, por interferencias de montaje, cambios tardíos, materiales que no llegaron y decisiones tomadas en obra que nadie documentó. Entonces lo uso para <b>saber qué buscar</b>, y después verifico. Recorro el sistema siguiendo la línea de un extremo al otro, sin saltar a lo que me llame la atención, y compruebo que el equipo exista y su placa coincida con el tag, que las líneas conecten lo que el plano dice, que cada válvula sea del tipo y sentido correctos, que los instrumentos estén instalados, orientados y <b>accesibles</b>, y que existan venteos, drenajes y puntos de prueba. Lo que no verifico en un walkdown es funcionamiento: eso viene después. El walkdown contesta <i>está y es lo que dice ser</i>.',
+     check:['Decir que el plano es la intención, no la realidad','Explicar el recorrido sistemático siguiendo la línea','Nombrar qué se verifica, incluida la accesibilidad','Aclarar que no se verifica funcionamiento']},
+    {q:'Encuentras en el plano un instrumento que no está en terreno. ¿Qué haces antes de levantar el hallazgo?',
+     a:'Descarto tres cosas, en orden. Primero, <b>que no se haya trasladado</b>: a veces se movió unos metros por interferencia y nadie actualizó el plano, así que busco aguas arriba y abajo antes de concluir. Segundo, <b>que no esté pendiente de instalación</b>: puede estar comprado y en bodega, que es avance de obra y no error de diseño — son dos hallazgos distintos que van a listas distintas. Tercero, <b>que no lo haya eliminado un cambio aprobado</b> que no llegó al plano, lo que verifico contra el registro de cambios. Recién entonces lo escribo, y lo escribo incluyendo lo que descarté: <i>no encontrado en terreno, buscado 15 m aguas arriba y abajo, no figura en bodega, sin cambio aprobado asociado</i>. Redactado así, nadie me lo devuelve.',
+     check:['Nombrar los tres descartes en orden','Distinguir error de diseño de avance de obra','Mencionar el registro de cambios','Incluir los descartes en la redacción final']},
+    {q:'¿Cómo se escribe un hallazgo que efectivamente se cierra?',
+     a:'Con cinco partes: <b>dónde</b>, con tag y ubicación física; <b>qué se encontró</b>, en términos verificables; <b>contra qué documento</b> y su revisión; <b>por qué importa</b>, como consecuencia de operación o seguridad; y <b>qué se pide</b>. En vez de <i>falta instrumentación en la descarga</i>, escribo <i>PI-312 indicado en P&ID rev. C no instalado en descarga de P-301; se requiere para verificar presión en la prueba de rendimiento y para diagnóstico en operación; se solicita instalación antes de la prueba funcional</i>. Evito dos vicios opuestos: <b>escribir la solución en vez del hallazgo</b>, porque mi trabajo es describir la desviación con precisión y el mejor arreglo técnico puede no ser el que se me ocurrió; y <b>escribir sin consecuencia</b>, porque un hallazgo sin impacto declarado se prioriza al final y muere ahí. Y una foto por hallazgo, con escala y mostrando el tag.',
+     check:['Dar las cinco partes','Dar un ejemplo mal escrito y uno bien escrito','Nombrar los dos vicios opuestos','Mencionar la foto']},
+    {q:'Hay presión de plazo y te piden cerrar hallazgos para avanzar. ¿Cómo lo manejas?',
+     a:'Es una situación normal, no un conflicto personal, y la manejo con método. Primero <b>separo lo bloqueante del resto</b>: si llevo veinte hallazgos y defiendo los veinte igual, pierdo los veinte; si defiendo tres con argumento sólido y cedo el resto a una lista posterior, normalmente gano los tres. Segundo, <b>hablo en consecuencias y no en incumplimientos</b>: decir <i>esto no cumple la especificación</i> invita a discutir la especificación; decir <i>si arrancamos sin esto, el escenario que queda sin proteger es este y la consecuencia es esta</i> mueve la conversación de documental a técnica, que es donde tengo razón. Tercero, <b>dejo registro</b>: si se acuerda arrancar con un hallazgo abierto, se escribe con quién lo autorizó, qué medida compensatoria queda y hasta cuándo — un riesgo aceptado y escrito se gestiona, uno aceptado de palabra desaparece. Y tengo claro de antemano el umbral donde sostengo la posición aunque incomode: las protecciones no probadas.',
+     check:['Separar lo bloqueante','Hablar en consecuencias, no en incumplimientos','Dejar registro con autorizante y medida compensatoria','Nombrar el umbral innegociable']},
+    {q:'¿Qué significa que un sistema está realmente entregado?',
+     a:'Cuatro cosas. <b>Uno</b>, lo construido coincide con lo documentado, con los red-line levantados y en camino a as-built. <b>Dos</b>, cada lazo verificado de extremo a extremo, del elemento primario al elemento final, y <b>controlando en automático</b> — un lazo entregado en manual no está entregado. <b>Tres</b>, cada protección probada funcionalmente hasta ver moverse la válvula, firmada, y con su plan de pruebas periódicas entregado formalmente a operaciones. <b>Cuatro</b>, los hallazgos abiertos listados, priorizados y con responsable y fecha. Lo que no se entrega es una planta perfecta, porque no existe: se entrega una planta <b>cuyo estado real es conocido y está escrito</b>. Esa es la diferencia entre un sistema entregado y uno abandonado con la gente adentro.',
+     check:['Dar las cuatro condiciones','Insistir en el automático para los lazos','Insistir en ver moverse la válvula y en el plan de pruebas','Cerrar con que no se entrega perfección sino estado conocido']}
   ]
 }
 
