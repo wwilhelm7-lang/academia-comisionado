@@ -12474,15 +12474,15 @@ function labDef(id){ for(let i=0;i<PID_LAB.length;i++){ if(PID_LAB[i].id===id) r
 
 const LAB_NIVELES = [
   { n:1, nombre:'Leer el plano',
-    sub:'SÃ­mbolos, letras y lÃ­neas. Lo que hay que saber antes de intentar entender un lazo.' },
+    sub:'Símbolos, letras y líneas. Lo que hay que saber antes de intentar entender un lazo.' },
   { n:2, nombre:'El lazo simple',
-    sub:'Los cuatro elementos, la acciÃ³n del controlador y la falla segura.' },
+    sub:'Los cuatro elementos, la acción del controlador y la falla segura.' },
   { n:3, nombre:'Arreglos compuestos',
-    sub:'Cascada, rango partido, override y relaciÃ³n: cuando un lazo solo no alcanza.' },
+    sub:'Cascada, rango partido, override y relación: cuando un lazo solo no alcanza.' },
   { n:4, nombre:'Del texto al plano',
-    sub:'Te dan la descripciÃ³n escrita y el plano se dibuja conforme aciertas.' },
-  { n:5, nombre:'DiseÃ±ar segÃºn requerimientos',
-    sub:'Sin plano previo. Defines quÃ© instrumentos, quÃ© lazos y quÃ© seguridades necesita el servicio.' }
+    sub:'Te dan la descripción escrita y el plano se dibuja conforme aciertas.' },
+  { n:5, nombre:'Diseñar según requerimientos',
+    sub:'Sin plano previo. Defines qué instrumentos, qué lazos y qué seguridades necesita el servicio.' }
 ];
 
 function labsDeNivel(n){
@@ -12517,7 +12517,7 @@ function renderPidLabView(){
     const cards = ls.map(function(l){
       const d = ACA.lab[l.id];
       const meta = d
-        ? '<span class="lab-done">âœ“ ' + d.score + ' de ' + d.total + ' correctas</span> Â· ' + d.date
+        ? '<span class="lab-done">✓ ' + d.score + ' de ' + d.total + ' correctas</span> · ' + d.date
         : l.steps.length + ' ejercicios';
       const click = abierto ? ' onclick="startLab(\'' + l.id + '\')"' : '';
       return '<div class="lab-card' + (abierto ? '' : ' lab-card-off') + '"' + click + '>' +
@@ -12528,7 +12528,7 @@ function renderPidLabView(){
     }).join('');
 
     const estado = hechos === ls.length
-      ? '<span class="lab-lvl-ok">âœ“ nivel completo</span>'
+      ? '<span class="lab-lvl-ok">✓ nivel completo</span>'
       : '<span class="lab-lvl-cnt">' + hechos + ' de ' + ls.length + '</span>';
 
     const aviso = abierto ? '' :
@@ -12549,9 +12549,9 @@ function renderPidLabView(){
 
   return `
     <div class="main-header">
-      <div class="module-eyebrow">PrÃ¡ctica Aplicada</div>
+      <div class="module-eyebrow">Práctica Aplicada</div>
       <h1 class="module-title">Taller de P&amp;ID</h1>
-      <p class="module-subtitle">Cinco niveles, de reconocer un sÃ­mbolo a diseÃ±ar el control de un servicio completo. Tocas sobre el plano, eliges, trazas lazos â€” y cada respuesta equivocada te explica por quÃ© lo es antes de mostrarte la correcta. ${hechos} de ${PID_LAB.length} talleres completados, sobre ${ejercicios} ejercicios en total.</p>
+      <p class="module-subtitle">Cinco niveles, de reconocer un símbolo a diseñar el control de un servicio completo. Tocas sobre el plano, eliges, trazas lazos — y cada respuesta equivocada te explica por qué lo es antes de mostrarte la correcta. ${hechos} de ${PID_LAB.length} talleres completados, sobre ${ejercicios} ejercicios en total.</p>
     </div>
     ${bloques}
   `;
